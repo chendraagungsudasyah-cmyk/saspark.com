@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -7,31 +7,112 @@ import {
   Play,
   ShieldCheck,
 } from 'lucide-react';
-import { HERO_SLIDES, NOTE_STATEMENT } from '../data/companyData';
+import { HERO_SLIDES, NOTE_STATEMENT, type HeroSlide } from '../data/companyData';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
   onConsult: () => void;
 }
 
-const AUTO_ADVANCE_MS = 6000;
+const AUTO_ADVANCE_MS = 6500;
+const SWIPE_THRESHOLD_PX = 42;
+
+interface HeroMediaLayerProps {
+  slide: HeroSlide;
+  isVisible: boolean;
+  isActive: boolean;
+  isPaused: boolean;
+}
+
+function HeroMediaLayer({
+  slide,
+  isVisible,
+  isActive,
+  isPaused,
+}: HeroMediaLayerProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isActive && !isPaused) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Fallback silently to poster image if autoplay is restricted
+        });
+      }
+    } else {
+      video.pause();
+    }
+  }, [isActive, isPaused]);
+
+  const motionClass = isActive ? 'animate-hero-ken-burns' : '';
+
+  if (slide.videoSrc && !videoFailed) {
+    return (
+      <video
+        ref={videoRef}
+        src={slide.videoSrc}
+        poster={slide.image}
+        muted
+        loop
+        playsInline
+        preload={isVisible ? 'auto' : 'metadata'}
+        onError={() => setVideoFailed(true)}
+        style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+        className={`h-full w-full object-cover object-center filter brightness-[0.74] contrast-105 ${motionClass}`}
+      />
+    );
+  }
+
+  return (
+    <div
+      style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+      className={`h-full w-full ${motionClass}`}
+    >
+      <ResilientImage
+        src={slide.image}
+        alt={slide.alt}
+        className="h-full w-full object-cover object-center filter brightness-[0.74] contrast-105"
+        fallbackLabel={slide.title}
+        priority
+      />
+    </div>
+  );
+}
 
 export function HeroSection({ onConsult }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
   const [isUserPaused, setIsUserPaused] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const totalSlides = HERO_SLIDES.length;
-  const activeSlide = HERO_SLIDES[activeIndex];
   const isPaused = isHoverPaused || isUserPaused;
 
-  const goToNext = () => {
-    setActiveIndex((prev) => (prev + 1) % totalSlides);
-  };
+  const selectSlide = useCallback(
+    (nextIndex: number) => {
+      setActiveIndex((current) => {
+        const normalized = ((nextIndex % totalSlides) + totalSlides) % totalSlides;
+        if (normalized === current) return current;
+        setPrevIndex(current);
+        return normalized;
+      });
+    },
+    [totalSlides],
+  );
 
-  const goToPrev = () => {
-    setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
-  };
+  const goToNext = useCallback(() => {
+    selectSlide(activeIndex + 1);
+  }, [activeIndex, selectSlide]);
+
+  const goToPrev = useCallback(() => {
+    selectSlide(activeIndex - 1);
+  }, [activeIndex, selectSlide]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -39,12 +120,12 @@ export function HeroSection({ onConsult }: HeroSectionProps) {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % totalSlides);
+    const timer = window.setTimeout(() => {
+      selectSlide(activeIndex + 1);
     }, AUTO_ADVANCE_MS);
 
-    return () => window.clearInterval(timer);
-  }, [isPaused, totalSlides, activeIndex]);
+    return () => window.clearTimeout(timer);
+  }, [isPaused, activeIndex, selectSlide]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowRight') {
@@ -56,178 +137,190 @@ export function HeroSection({ onConsult }: HeroSectionProps) {
     }
   };
 
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) {
+        goToNext();
+      } else {
+        goToPrev();
+      }
+    }
+  };
+
   return (
     <>
       <section
         id="beranda"
-        className="relative scroll-mt-20 overflow-hidden bg-page pt-7 pb-10 sm:pt-8 sm:pb-12 lg:pt-6 lg:pb-12"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Fullscreen Immersive Media Showcases PT Sejahtera Aman Sejati"
+        className="relative flex min-h-[calc(100svh-64px)] lg:min-h-[calc(100svh-70px)] touch-pan-y flex-col justify-between overflow-hidden bg-slate-950 text-white scroll-mt-20 select-none sm:select-auto"
+        onMouseEnter={() => setIsHoverPaused(true)}
+        onMouseLeave={() => setIsHoverPaused(false)}
+        onFocus={() => setIsHoverPaused(true)}
+        onBlur={() => setIsHoverPaused(false)}
+        onKeyDown={handleKeyDown}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
-        <div
-          aria-hidden="true"
-          className="bg-arch-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_95%_85%_at_50%_30%,#000_55%,transparent_100%)]"
-        />
+        {/* Fullscreen Background Immersive Media Layers (Images & Video) */}
+        <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+          {HERO_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeIndex;
+            const isPrev = idx === prevIndex && !isActive;
+            const isVisible = isActive || isPrev;
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-              Smart Mobility &amp; Security
-            </p>
+            let layerClass = 'z-0 opacity-0 pointer-events-none';
+            if (isActive) {
+              layerClass =
+                prevIndex !== null
+                  ? 'z-20 animate-hero-reveal'
+                  : 'z-20 opacity-100';
+            } else if (isPrev) {
+              layerClass = 'z-10 animate-hero-fade-out pointer-events-none';
+            }
 
-            <h1 className="mt-2.5 font-display text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.09] tracking-[-0.03em] text-heading">
-              Solusi Parkir Cerdas,{' '}
-              <span className="text-primary">Aman &amp; Transparan</span>{' '}
-              untuk Properti Modern
-            </h1>
-
-            <p className="mx-auto mt-3 max-w-[60ch] text-pretty text-[15px] leading-relaxed text-muted sm:text-base">
-              Tingkatkan efisiensi operasional dan akurasi pendapatan parkir melalui
-              integrasi gerbang otomatis ANPR, pembayaran cashless QRIS, serta dashboard
-              pemantauan real-time.
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={onConsult}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary-solid px-6 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-primary-solid-hover focus-visible:outline-2 focus-visible:outline-offset-2"
+            return (
+              <div
+                key={slide.id}
+                className={`absolute inset-0 overflow-hidden ${layerClass}`}
               >
-                Konsultasi Gratis
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <HeroMediaLayer
+                  slide={slide}
+                  isVisible={isVisible}
+                  isActive={isActive}
+                  isPaused={isPaused}
+                />
+              </div>
+            );
+          })}
+          {/* Multi-layer immersive gradient overlays for maximum legibility across devices */}
+          <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/45" />
+          <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-r from-slate-950/75 via-slate-950/35 to-slate-950/70" />
+        </div>
 
-              <a
-                href="#layanan"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-line bg-card px-6 py-2 text-sm font-semibold text-heading shadow-xs transition-colors duration-150 hover:border-primary/50 hover:bg-band"
-              >
-                Lihat Fitur
-              </a>
-            </div>
+        {/* Center Main Content (Headline & CTA) */}
+        <div className="relative z-30 mx-auto my-auto max-w-4xl px-5 py-12 text-center sm:px-8 sm:py-16">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300 drop-shadow-sm sm:text-xs">
+            Smart Mobility &amp; Security
+          </p>
+
+          <h1 className="mt-2.5 font-display text-[clamp(2rem,4.8vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white drop-shadow-md sm:mt-3">
+            Solusi Parkir Cerdas,{' '}
+            <span className="bg-gradient-to-r from-cyan-400 to-sky-300 bg-clip-text text-transparent">
+              Aman &amp; Transparan
+            </span>{' '}
+            untuk Properti Modern
+          </h1>
+
+          <p className="mx-auto mt-3.5 max-w-[64ch] text-pretty text-[15px] leading-relaxed text-slate-100 drop-shadow sm:mt-4 sm:text-lg">
+            Tingkatkan efisiensi operasional dan akurasi pendapatan parkir melalui integrasi gerbang otomatis ANPR, pembayaran cashless QRIS, serta dashboard pemantauan real-time.
+          </p>
+
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:gap-3.5">
+            <button
+              type="button"
+              onClick={onConsult}
+              className="inline-flex min-h-[48px] w-full max-w-[290px] shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-cyan-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-cyan-500/20 transition-all duration-200 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:w-auto sm:max-w-none sm:px-7"
+            >
+              Konsultasi &amp; Jadwalkan Demo
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <a
+              href="#layanan"
+              className="inline-flex min-h-[48px] w-full max-w-[290px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-cyan-400 hover:bg-white/20 sm:w-auto sm:max-w-none sm:px-7"
+            >
+              Jelajahi Fitur Unggulan
+            </a>
+          </div>
+        </div>
+
+        {/* Minimal Unboxed Responsive Slide Indicators & Controls */}
+        <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 pl-5 pr-20 pb-5 sm:justify-center sm:gap-5 sm:px-8 sm:pb-8">
+          <div
+            role="tablist"
+            aria-label="Indikator gambar hero"
+            className="flex items-center gap-1"
+          >
+            {HERO_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Tampilkan slide ${idx + 1}: ${slide.title}`}
+                  onClick={() => selectSlide(idx)}
+                  className="group flex min-h-[44px] items-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                >
+                  <span
+                    className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-out ${
+                      isActive
+                        ? 'w-9 bg-white/25 sm:w-12'
+                        : 'w-4 bg-white/40 group-hover:bg-white/75 sm:w-5'
+                    }`}
+                  >
+                    {isActive && (
+                      <span
+                        key={`progress-${slide.id}-${activeIndex}`}
+                        style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+                        className="animate-hero-progress block h-full w-full rounded-full bg-cyan-400"
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div
-            className="mx-auto mt-6 max-w-4xl sm:mt-6"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="Galeri solusi parkir PT Sejahtera Aman Sejati"
-            onMouseEnter={() => setIsHoverPaused(true)}
-            onMouseLeave={() => setIsHoverPaused(false)}
-            onFocus={() => setIsHoverPaused(true)}
-            onBlur={() => setIsHoverPaused(false)}
-            onKeyDown={handleKeyDown}
-          >
-            <div className="rounded-2xl border border-line bg-card p-1.5 shadow-2xl shadow-slate-900/10 dark:shadow-black/50 sm:p-2">
-              <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-band sm:aspect-[2.25/1]">
-                {HERO_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <div
-                      key={slide.id}
-                      aria-hidden={!isActive}
-                      className={`absolute inset-0 transition-opacity duration-500 ease-out motion-reduce:transition-none ${
-                        isActive ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
-                      }`}
-                    >
-                      <ResilientImage
-                        src={slide.image}
-                        alt={slide.alt}
-                        className="h-full w-full object-cover object-center"
-                        fallbackLabel={slide.title}
-                        priority={idx === 0}
-                      />
-                    </div>
-                  );
-                })}
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={goToPrev}
+              aria-label="Gambar sebelumnya"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors duration-200 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
 
-                <button
-                  type="button"
-                  onClick={goToPrev}
-                  aria-label="Gambar sebelumnya"
-                  className="absolute top-1/2 left-3 z-30 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-white/25 bg-[#07152B]/70 text-white backdrop-blur-sm transition-colors hover:border-sky-300/80 hover:bg-[#07152B]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:left-4 sm:h-10 sm:w-10"
-                >
-                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                </button>
+            <button
+              type="button"
+              onClick={() => setIsUserPaused((prev) => !prev)}
+              aria-label={isUserPaused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
+              aria-pressed={isUserPaused}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors duration-200 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            >
+              {isUserPaused ? (
+                <Play className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Pause className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
 
-                <button
-                  type="button"
-                  onClick={goToNext}
-                  aria-label="Gambar berikutnya"
-                  className="absolute top-1/2 right-3 z-30 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-white/25 bg-[#07152B]/70 text-white backdrop-blur-sm transition-colors hover:border-sky-300/80 hover:bg-[#07152B]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:right-4 sm:h-10 sm:w-10"
-                >
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                </button>
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-3 right-3 z-30 rounded-md border border-white/20 bg-[#07152B]/75 px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-white backdrop-blur-sm sm:top-4 sm:right-4"
-                >
-                  {activeSlide.index} / 0{totalSlides}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 px-2 pt-3 pb-1.5 sm:flex-row sm:items-center sm:justify-between sm:px-3">
-                <div className="min-w-0">
-                  <p className="font-display text-sm font-bold leading-snug text-heading sm:text-[15px]">
-                    {activeSlide.title}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-snug text-muted sm:text-[13px]">
-                    {activeSlide.caption}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsUserPaused((prev) => !prev)}
-                  aria-label={isUserPaused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
-                  aria-pressed={isUserPaused}
-                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-line bg-band/70 px-3.5 text-xs font-semibold text-heading transition-colors hover:border-primary/50 hover:text-primary sm:self-auto"
-                >
-                  {isUserPaused ? (
-                    <>
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      Putar
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                      Jeda
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Pilih tampilan solusi parkir"
-                className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4"
-              >
-                {HERO_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveIndex(idx)}
-                      className={`flex min-h-[42px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors sm:px-3.5 sm:text-[13px] ${
-                        isActive
-                          ? 'border-primary/60 bg-primary/10 text-heading'
-                          : 'border-transparent bg-band/70 text-muted hover:border-line hover:text-heading'
-                      }`}
-                    >
-                      <span
-                        className={`font-mono text-xs font-bold ${
-                          isActive ? 'text-primary' : 'text-muted'
-                        }`}
-                      >
-                        {slide.index}
-                      </span>
-                      <span className="truncate">{slide.tabLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={goToNext}
+              aria-label="Gambar berikutnya"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors duration-200 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>

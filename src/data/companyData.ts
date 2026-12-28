@@ -14,6 +14,7 @@ export interface HeroSlide {
   title: string;
   caption: string;
   image: string;
+  videoSrc?: string;
   alt: string;
 }
 

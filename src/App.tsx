@@ -9,6 +9,8 @@ import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { OfferRiskReversalSection } from './components/OfferRiskReversalSection';
+import { ProblemAgitationSection } from './components/ProblemAgitationSection';
 import { RoiCalculatorSection } from './components/RoiCalculatorSection';
 import { SolutionsSection } from './components/SolutionsSection';
 import { WhatsAppFloat } from './components/WhatsAppFloat';
@@ -54,6 +56,7 @@ export default function App() {
             handleNavigateContact('Saya ingin konsultasi gratis terkait sistem parkir digital.')
           }
         />
+        <ProblemAgitationSection />
         <AboutSection />
         <SolutionsSection
           onRequestSolutionDemo={(solutionTitle) =>
@@ -64,6 +67,9 @@ export default function App() {
         <RoiCalculatorSection onApplyToDemo={handleApplyRoiToDemo} />
         <ClientsAndTestimonials />
         <ArticlesSection />
+        <OfferRiskReversalSection
+          onSelectPackage={(pkgMsg) => handleNavigateContact(pkgMsg)}
+        />
         <FaqSection />
         <ContactSection presetLead={presetLead} />
       </main>
