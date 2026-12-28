@@ -1,0 +1,108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'chendra.agung.sudasyah@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminEmail()
+        || (isSignedIn() && request.auth.token.email_verified == true
+            && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidDemoRequestCreate(data) {
+      return data.keys().hasAll([
+          'fullName', 'company', 'contact', 'slotInfo',
+          'message', 'referenceCode', 'status', 'source', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'company', 'contact', 'slotInfo',
+          'message', 'referenceCode', 'status', 'source', 'createdAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.company is string && data.company.size() >= 2 && data.company.size() <= 150
+        && data.contact is string && data.contact.size() >= 6 && data.contact.size() <= 150
+        && data.slotInfo is string && data.slotInfo.size() >= 2 && data.slotInfo.size() <= 120
+        && data.message is string && data.message.size() <= 1200
+        && data.referenceCode is string && data.referenceCode.size() == 10 && data.referenceCode.matches('^SAS-[0-9]{6}$')
+        && data.status is string && data.status == 'new'
+        && data.source is string && data.source in ['contact_form', 'roi_calculator']
+        && data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidDemoRequestUpdate(data) {
+      return data.keys().hasAll([
+          'fullName', 'company', 'contact', 'slotInfo',
+          'message', 'referenceCode', 'status', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'company', 'contact', 'slotInfo',
+          'message', 'referenceCode', 'status', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.company is string && data.company.size() >= 2 && data.company.size() <= 150
+        && data.contact is string && data.contact.size() >= 6 && data.contact.size() <= 150
+        && data.slotInfo is string && data.slotInfo.size() >= 2 && data.slotInfo.size() <= 120
+        && data.message is string && data.message.size() <= 1200
+        && data.referenceCode is string && data.referenceCode.size() == 10 && data.referenceCode.matches('^SAS-[0-9]{6}$')
+        && data.status is string && data.status in ['new', 'contacted', 'closed']
+        && data.source is string && data.source in ['contact_form', 'roi_calculator']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /demo_requests/{requestId} {
+      // PII protection: only verified admins can read, list, update, or delete leads
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Public lead submission with strict schema, size, regex, status, and server timestamp validation
+      allow create: if isValidId(requestId) && isValidDemoRequestCreate(incoming());
+
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidDemoRequestUpdate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().fullName == existing().fullName
+        && incoming().company == existing().company
+        && incoming().contact == existing().contact
+        && incoming().slotInfo == existing().slotInfo
+        && incoming().message == existing().message
+        && incoming().referenceCode == existing().referenceCode
+        && incoming().source == existing().source
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+  }
+}

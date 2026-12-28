@@ -1,0 +1,6 @@
+{
+  "name": "JParking — Solusi Parkir Digital & IoT",
+  "description": "Website profil perusahaan penyedia jasa pengelolaan dan sistem parkir cerdas berbasis IoT dengan nuansa Biru BRI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

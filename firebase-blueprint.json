@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "DemoRequest": {
+      "title": "DemoRequest",
+      "description": "Permintaan demo, survei lokasi, dan penawaran sistem parkir dari calon mitra PT Sejahtera Aman Sejati.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama lengkap pengaju permintaan demo."
+        },
+        "company": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150,
+          "description": "Nama perusahaan, gedung, mal, apartemen, atau rumah sakit."
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 150,
+          "description": "Email resmi atau nomor WhatsApp aktif calon mitra."
+        },
+        "slotInfo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Perkiraan kapasitas slot parkir dan lokasi properti."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1200,
+          "description": "Rincian kebutuhan sistem atau ringkasan hasil simulasi ROI."
+        },
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^SAS-[0-9]{6}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Kode referensi unik permintaan demo berformat SAS-XXXXXX."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "closed"],
+          "description": "Status tindak lanjut permintaan demo oleh tim PT Sejahtera Aman Sejati."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["contact_form", "roi_calculator"],
+          "description": "Asal pengajuan permintaan dari formulir kontak atau kalkulator ROI."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat dokumen permintaan dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat status permintaan diperbarui oleh admin."
+        }
+      },
+      "required": [
+        "fullName",
+        "company",
+        "contact",
+        "slotInfo",
+        "message",
+        "referenceCode",
+        "status",
+        "source",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/demo_requests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/DemoRequest"
+      },
+      "description": "Koleksi pengajuan demo dan penawaran calon mitra. Penulisan baru (create) dibuka untuk pengunjung publik dengan validasi skema ketat, sedangkan pembacaan, perubahan status, dan penghapusan dibatasi hanya untuk admin terverifikasi."
+    }
+  }
+}

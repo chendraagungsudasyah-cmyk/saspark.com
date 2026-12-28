@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { Building2 } from 'lucide-react';
+
+interface ResilientImageProps {
+  src: string;
+  alt: string;
+  className?: string;
+  fallbackLabel?: string;
+  priority?: boolean;
+}
+
+export function ResilientImage({
+  src,
+  alt,
+  className = 'h-full w-full object-cover',
+  fallbackLabel = 'PT Sejahtera Aman Sejati',
+  priority = false,
+}: ResilientImageProps) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#07152B] via-[#0B1E3B] to-[#0253a5] p-6 text-center text-white ${className}`}
+      >
+        <Building2 className="h-10 w-10 text-white/85" aria-hidden="true" />
+        <span className="font-display text-sm font-semibold tracking-tight text-white">
+          {fallbackLabel}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      loading={priority ? 'eager' : 'lazy'}
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
