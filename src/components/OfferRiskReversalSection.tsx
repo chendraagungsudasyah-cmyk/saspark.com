@@ -77,14 +77,14 @@ export function OfferRiskReversalSection({ onSelectPackage }: OfferRiskReversalP
       className="bg-abstract-band scroll-mt-20 border-t border-line py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+        <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
             Skema Bisnis &amp; Penawaran
           </p>
-          <h2 className="mt-2.5 font-display text-[clamp(1.85rem,3.4vw,2.65rem)] font-bold leading-tight tracking-tight text-heading">
+          <h2 className="mt-2.5 text-balance font-display text-[clamp(1.85rem,3.4vw,2.65rem)] font-bold leading-tight tracking-tight text-heading">
             Pilih Paket Implementasi Sesuai Skala Properti Anda
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-pretty text-base leading-relaxed text-muted">
+          <p className="mt-3 text-pretty text-sm leading-relaxed text-muted sm:text-base">
             Transparan, fleksibel, dan didukung garansi pemeliharaan profesional untuk memastikan operasional parkir Anda tanpa hambatan.
           </p>
         </div>
@@ -100,20 +100,20 @@ export function OfferRiskReversalSection({ onSelectPackage }: OfferRiskReversalP
               }`}
             >
               {pkg.isRecommended && (
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary-solid px-4 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm">
-                  Paling Diminati Pengelola
-                </span>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-primary">
+                  Rekomendasi Utama · Paling Diminati
+                </p>
               )}
 
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                   {pkg.target}
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-extrabold text-heading">
                   {pkg.name}
                 </h3>
-                <p className="mt-1 text-xs font-bold text-muted">{pkg.capacity}</p>
-                <p className="mt-4 font-display text-xl font-bold text-primary">
+                <p className="mt-1 text-xs font-semibold text-muted">{pkg.capacity}</p>
+                <p className="mt-4 font-display text-xl font-extrabold tracking-tight text-primary tabular-nums">
                   {pkg.price}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">

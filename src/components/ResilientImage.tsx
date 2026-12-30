@@ -7,6 +7,10 @@ interface ResilientImageProps {
   className?: string;
   fallbackLabel?: string;
   priority?: boolean;
+  draggable?: boolean;
+  width?: number;
+  height?: number;
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function ResilientImage({
@@ -15,6 +19,10 @@ export function ResilientImage({
   className = 'h-full w-full object-cover',
   fallbackLabel = 'PT Sejahtera Aman Sejati',
   priority = false,
+  draggable,
+  width,
+  height,
+  fetchPriority,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -37,9 +45,13 @@ export function ResilientImage({
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={fetchPriority}
       decoding="async"
+      draggable={draggable}
       onError={() => setFailed(true)}
       className={className}
     />

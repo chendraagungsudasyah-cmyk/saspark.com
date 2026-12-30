@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --aw-font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --aw-font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --aw-font-display: "Montserrat", system-ui, -apple-system, sans-serif;
+  --aw-font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
   --aw-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --aw-color-primary: #0253a5;
@@ -155,10 +155,21 @@
     color: var(--aw-color-text-default);
   }
 
-  h1, h2, h3, h4 {
+  h1, h2 {
     font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  .font-display {
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {

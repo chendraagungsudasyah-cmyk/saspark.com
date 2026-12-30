@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calculator, MessageCircle } from 'lucide-react';
+import { Calculator } from 'lucide-react';
 import {
   buildWhatsAppUrl,
   calculateParkingRoi,
@@ -7,6 +7,7 @@ import {
   formatSlotCount,
   type RoiInput,
 } from '../utils/parkingCalculator';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface SectorPreset {
   id: string;
@@ -71,24 +72,24 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
   return (
     <section
       id="estimasi-roi"
-      className="bg-abstract-page scroll-mt-20 border-t border-line py-14 sm:py-16 lg:py-20"
+      className="bg-band scroll-mt-20 py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold text-primary">
             Kalkulator Estimasi
           </p>
-          <h2 className="mt-2 font-display text-[clamp(1.85rem,3.4vw,2.55rem)] font-bold leading-tight tracking-tight text-heading">
+          <h2 className="mt-1.5 text-balance font-display text-[clamp(1.85rem,3.4vw,2.55rem)] font-bold leading-tight tracking-tight text-heading">
             Simulasi ROI &amp; Efisiensi Parkir Digital
           </h2>
-          <p className="mx-auto mt-2.5 max-w-2xl text-pretty text-base leading-relaxed text-muted">
+          <p className="mt-2.5 text-pretty text-sm leading-relaxed text-muted sm:text-base">
             Ubah asumsi kapasitas dan tarif sesuai kondisi properti Anda untuk melihat
             gambaran indikatif potensi penghematan kebocoran dan waktu transaksi gerbang.
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
-          <div className="flex flex-col justify-between rounded-2xl border border-line bg-card p-6 shadow-xs sm:p-7 lg:col-span-7">
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-stretch">
+          <div className="flex flex-col justify-between rounded-3xl border border-line bg-card p-6 sm:p-8 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -276,7 +277,7 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
 
           <div
             data-testid="roi-summary-panel"
-            className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-sas-slate-navy/60 bg-gradient-to-br from-[#07152B] via-[#0B1E3B] to-[#102A4A] p-6 text-white shadow-xl shadow-slate-900/15 dark:border-line dark:shadow-black/50 sm:p-7 lg:col-span-5"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-sas-slate-navy/60 bg-gradient-to-br from-[#07152B] via-[#0B1E3B] to-[#102A4A] p-6 text-white dark:border-line sm:p-8 lg:col-span-5"
           >
             <div
               aria-hidden="true"
@@ -336,9 +337,9 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-sky-300/80 hover:bg-white/10"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg border border-[#1FA855] bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1EBE5D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <WhatsAppIcon className="h-5 w-5 shrink-0" />
                 Kirim Simulasi ke WhatsApp
               </a>
             </div>

@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  BarChart3,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  Headphones,
   Pause,
   Play,
-  ShieldCheck,
+  ScanLine,
 } from 'lucide-react';
-import { HERO_SLIDES, NOTE_STATEMENT, type HeroSlide } from '../data/companyData';
+import { ACHIEVEMENT_STATS, HERO_SLIDES, type HeroSlide } from '../data/companyData';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
@@ -16,6 +19,33 @@ interface HeroSectionProps {
 
 const AUTO_ADVANCE_MS = 6500;
 const SWIPE_THRESHOLD_PX = 42;
+
+const BENTO_CAPABILITIES = [
+  {
+    icon: ScanLine,
+    title: 'Gerbang Otomatis ANPR',
+    description:
+      'Deteksi plat nomor otomatis berkecepatan tinggi untuk akses masuk-keluar tertib.',
+  },
+  {
+    icon: CreditCard,
+    title: 'Pembayaran Cashless QRIS',
+    description:
+      'Integrasi QRIS dinamis, e-wallet, dan uang elektronik multi-bank dalam satu terminal.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Dashboard Real-Time',
+    description:
+      'Pantau okupansi, arus kendaraan, dan laporan keuangan transparan kapan saja.',
+  },
+  {
+    icon: Headphones,
+    title: 'Pemeliharaan 24/7',
+    description:
+      'Tim teknisi siaga dan perawatan berkala untuk menjaga kelancaran operasional.',
+  },
+];
 
 interface HeroMediaLayerProps {
   slide: HeroSlide;
@@ -63,7 +93,7 @@ function HeroMediaLayer({
         preload={isVisible ? 'auto' : 'metadata'}
         onError={() => setVideoFailed(true)}
         style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-        className={`h-full w-full object-cover object-center filter brightness-[0.74] contrast-105 ${motionClass}`}
+        className={`h-full w-full object-cover object-center brightness-[0.6] contrast-105 ${motionClass}`}
       />
     );
   }
@@ -76,9 +106,12 @@ function HeroMediaLayer({
       <ResilientImage
         src={slide.image}
         alt={slide.alt}
-        className="h-full w-full object-cover object-center filter brightness-[0.74] contrast-105"
+        width={1600}
+        height={900}
+        fetchPriority={isActive ? 'high' : 'auto'}
+        className="h-full w-full object-cover object-center brightness-[0.6] contrast-105"
         fallbackLabel={slide.title}
-        priority
+        priority={isActive}
       />
     </div>
   );
@@ -161,182 +194,268 @@ export function HeroSection({ onConsult }: HeroSectionProps) {
     }
   };
 
+  const primaryStat = ACHIEVEMENT_STATS[0];
+  const secondaryStats = ACHIEVEMENT_STATS.slice(1, 3);
+  const activeSlide = HERO_SLIDES[activeIndex];
+
   return (
-    <>
-      <section
-        id="beranda"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Fullscreen Immersive Media Showcases PT Sejahtera Aman Sejati"
-        className="relative flex min-h-[calc(100svh-64px)] lg:min-h-[calc(100svh-70px)] touch-pan-y flex-col justify-between overflow-hidden bg-slate-950 text-white scroll-mt-20 select-none sm:select-auto"
-        onMouseEnter={() => setIsHoverPaused(true)}
-        onMouseLeave={() => setIsHoverPaused(false)}
-        onFocus={() => setIsHoverPaused(true)}
-        onBlur={() => setIsHoverPaused(false)}
-        onKeyDown={handleKeyDown}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        {/* Fullscreen Background Immersive Media Layers (Images & Video) */}
-        <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
-          {HERO_SLIDES.map((slide, idx) => {
-            const isActive = idx === activeIndex;
-            const isPrev = idx === prevIndex && !isActive;
-            const isVisible = isActive || isPrev;
+    <section
+      id="beranda"
+      aria-label="Solusi Parkir Pintar PT Sejahtera Aman Sejati"
+      className="bg-band scroll-mt-20 pb-6 pt-5 sm:pb-8 sm:pt-7"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Main Asymmetric Hero Bento Matrix */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+          {/* Primary Hero Visual Carousel Tile (8 cols × 2 rows) */}
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Galeri solusi parkir pintar"
+            onMouseEnter={() => setIsHoverPaused(true)}
+            onMouseLeave={() => setIsHoverPaused(false)}
+            onFocus={() => setIsHoverPaused(true)}
+            onBlur={() => setIsHoverPaused(false)}
+            onKeyDown={handleKeyDown}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative flex min-h-[460px] touch-pan-y flex-col justify-between overflow-hidden rounded-3xl border border-line bg-slate-950 p-6 text-white select-none sm:min-h-[500px] sm:p-10 sm:select-auto lg:col-span-8 lg:row-span-2 lg:min-h-[530px] lg:p-11"
+          >
+            <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+              {HERO_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeIndex;
+                const isPrev = idx === prevIndex && !isActive;
+                const isVisible = isActive || isPrev;
 
-            let layerClass = 'z-0 opacity-0 pointer-events-none';
-            if (isActive) {
-              layerClass =
-                prevIndex !== null
-                  ? 'z-20 animate-hero-reveal'
-                  : 'z-20 opacity-100';
-            } else if (isPrev) {
-              layerClass = 'z-10 animate-hero-fade-out pointer-events-none';
-            }
+                let layerClass = 'z-0 opacity-0 pointer-events-none';
+                if (isActive) {
+                  layerClass =
+                    prevIndex !== null
+                      ? 'z-20 animate-hero-reveal'
+                      : 'z-20 opacity-100';
+                } else if (isPrev) {
+                  layerClass = 'z-10 animate-hero-fade-out pointer-events-none';
+                }
 
+                return (
+                  <div
+                    key={slide.id}
+                    className={`absolute inset-0 overflow-hidden ${layerClass}`}
+                  >
+                    <HeroMediaLayer
+                      slide={slide}
+                      isVisible={isVisible}
+                      isActive={isActive}
+                      isPaused={isPaused}
+                    />
+                  </div>
+                );
+              })}
+              <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-slate-950/92 via-[#061224]/70 to-slate-950/55" />
+            </div>
+
+            {/* Top Kicker Row (clean unboxed text) */}
+            <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-cyan-200">
+              <span>PT Sejahtera Aman Sejati · Smart Mobility &amp; Security</span>
+              <span className="font-mono text-slate-300 tabular-nums">
+                {activeSlide.index} / {String(totalSlides).padStart(2, '0')}
+              </span>
+            </div>
+
+            {/* Bottom Headline, Value Prop & CTA */}
+            <div className="relative z-30 max-w-2xl pt-12">
+              <h1 className="text-balance font-display text-[clamp(2rem,4.2vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
+                Smart Mobility &amp; Security Services
+              </h1>
+
+              <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-slate-200 sm:text-base">
+                Solusi manajemen parkir otomatis, pembayaran cashless QRIS, dan sistem
+                pemantauan cloud real-time untuk lingkungan properti yang aman, tertib,
+                dan transparan.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={onConsult}
+                  className="group inline-flex min-h-[48px] items-center gap-3 rounded-full bg-cyan-400 py-2 pl-6 pr-2 text-sm font-bold text-slate-950 transition-colors hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                >
+                  <span>Mulai Sekarang</span>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-white transition-transform duration-200 group-hover:translate-x-0.5">
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </button>
+
+                <a
+                  href="#layanan"
+                  className="inline-flex min-h-[48px] items-center text-sm font-semibold text-white/90 underline-offset-4 transition-colors hover:text-cyan-300 hover:underline"
+                >
+                  Jelajahi Layanan
+                </a>
+              </div>
+
+              {/* Compact Carousel Controls */}
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4">
+                <p className="text-xs font-medium text-slate-200 sm:text-[13px]">
+                  <span className="font-semibold text-cyan-300">{activeSlide.tabLabel}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span className="text-slate-300">{activeSlide.title}</span>
+                </p>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={goToPrev}
+                    aria-label="Gambar sebelumnya"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-cyan-300"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+
+                  <div
+                    role="tablist"
+                    aria-label="Indikator gambar hero"
+                    className="flex items-center gap-1"
+                  >
+                    {HERO_SLIDES.map((slide, idx) => {
+                      const isActive = idx === activeIndex;
+                      return (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={`Tampilkan slide ${idx + 1}: ${slide.title}`}
+                          onClick={() => selectSlide(idx)}
+                          className="flex min-h-[32px] items-center px-1"
+                        >
+                          <span
+                            className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ${
+                              isActive ? 'w-7 bg-white/30' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                            }`}
+                          >
+                            {isActive && (
+                              <span
+                                key={`progress-${slide.id}-${activeIndex}`}
+                                style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+                                className="animate-hero-progress block h-full w-full rounded-full bg-cyan-400"
+                              />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsUserPaused((prev) => !prev)}
+                    aria-label={isUserPaused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
+                    aria-pressed={isUserPaused}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-cyan-300"
+                  >
+                    {isUserPaused ? (
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={goToNext}
+                    aria-label="Gambar berikutnya"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-cyan-300"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Top Stat Bento Tile — Deep Navy */}
+          <dl className="contents">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-sas-slate-navy/60 bg-gradient-to-br from-[#07152B] via-[#0B1E3B] to-[#112C54] p-7 text-white lg:col-span-4 lg:p-8">
+              <div
+                aria-hidden="true"
+                className="bg-navy-grid pointer-events-none absolute inset-0 opacity-60"
+              />
+              <div className="relative">
+                <p className="text-xs font-medium text-cyan-300">Jangkauan Nasional</p>
+                <dd className="mt-4 font-display text-[clamp(2.75rem,4vw,3.75rem)] font-bold leading-none tracking-tight text-white tabular-nums">
+                  {primaryStat.value}
+                </dd>
+                <dt className="mt-3 font-display text-base font-semibold text-white">
+                  {primaryStat.label}
+                </dt>
+              </div>
+              <p className="relative mt-6 border-t border-white/15 pt-4 text-xs leading-relaxed text-slate-300">
+                {primaryStat.detail}
+              </p>
+            </div>
+
+            {/* Right Bottom Dual Metric Bento Tile — Corporate Blue */}
+            <div className="flex flex-col justify-between rounded-3xl border border-primary/40 bg-gradient-to-br from-[#0253A5] via-[#0362BF] to-[#02488F] p-7 text-white lg:col-span-4 lg:p-8">
+              <div className="grid grid-cols-1 gap-5 divide-y divide-white/20 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                {secondaryStats.map((stat, idx) => (
+                  <div
+                    key={stat.label}
+                    className={idx === 1 ? 'pt-5 sm:pl-5 sm:pt-0' : ''}
+                  >
+                    <dd className="font-display text-2xl font-bold leading-tight tracking-tight text-white tabular-nums sm:text-[1.75rem]">
+                      {stat.value}
+                    </dd>
+                    <dt className="mt-1.5 text-xs font-medium leading-snug text-sky-100">
+                      {stat.label}
+                    </dt>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/20 pt-4">
+                <span className="text-xs font-medium text-sky-100">
+                  Dukungan Teknis 24/7
+                </span>
+                <a
+                  href="#estimasi-roi"
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-white transition-colors hover:text-cyan-200"
+                >
+                  Hitung ROI
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </dl>
+        </div>
+
+        {/* Bottom 4-Tile Bento Capability Row */}
+        <div
+          aria-label="Pilar layanan utama"
+          className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
+        >
+          {BENTO_CAPABILITIES.map((item) => {
+            const Icon = item.icon;
             return (
               <div
-                key={slide.id}
-                className={`absolute inset-0 overflow-hidden ${layerClass}`}
+                key={item.title}
+                className="flex items-start gap-4 rounded-3xl border border-line bg-card p-5 transition-colors hover:border-primary/40 sm:p-6"
               >
-                <HeroMediaLayer
-                  slide={slide}
-                  isVisible={isVisible}
-                  isActive={isActive}
-                  isPaused={isPaused}
-                />
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-display text-sm font-bold leading-snug text-heading sm:text-[15px]">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                    {item.description}
+                  </p>
+                </div>
               </div>
             );
           })}
-          {/* Multi-layer immersive gradient overlays for maximum legibility across devices */}
-          <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/45" />
-          <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-r from-slate-950/75 via-slate-950/35 to-slate-950/70" />
         </div>
-
-        {/* Center Main Content (Headline & CTA) */}
-        <div className="relative z-30 mx-auto my-auto max-w-4xl px-5 py-12 text-center sm:px-8 sm:py-16">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300 drop-shadow-sm sm:text-xs">
-            Smart Mobility &amp; Security
-          </p>
-
-          <h1 className="mt-2.5 font-display text-[clamp(2rem,4.8vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white drop-shadow-md sm:mt-3">
-            Solusi Parkir Cerdas,{' '}
-            <span className="bg-gradient-to-r from-cyan-400 to-sky-300 bg-clip-text text-transparent">
-              Aman &amp; Transparan
-            </span>{' '}
-            untuk Properti Modern
-          </h1>
-
-          <p className="mx-auto mt-3.5 max-w-[64ch] text-pretty text-[15px] leading-relaxed text-slate-100 drop-shadow sm:mt-4 sm:text-lg">
-            Tingkatkan efisiensi operasional dan akurasi pendapatan parkir melalui integrasi gerbang otomatis ANPR, pembayaran cashless QRIS, serta dashboard pemantauan real-time.
-          </p>
-
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:gap-3.5">
-            <button
-              type="button"
-              onClick={onConsult}
-              className="inline-flex min-h-[48px] w-full max-w-[290px] shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-cyan-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-cyan-500/20 transition-all duration-200 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:w-auto sm:max-w-none sm:px-7"
-            >
-              Konsultasi &amp; Jadwalkan Demo
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            <a
-              href="#layanan"
-              className="inline-flex min-h-[48px] w-full max-w-[290px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-cyan-400 hover:bg-white/20 sm:w-auto sm:max-w-none sm:px-7"
-            >
-              Jelajahi Fitur Unggulan
-            </a>
-          </div>
-        </div>
-
-        {/* Minimal Unboxed Responsive Slide Indicators & Controls */}
-        <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 pl-5 pr-20 pb-5 sm:justify-center sm:gap-5 sm:px-8 sm:pb-8">
-          <div
-            role="tablist"
-            aria-label="Indikator gambar hero"
-            className="flex items-center gap-1"
-          >
-            {HERO_SLIDES.map((slide, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-label={`Tampilkan slide ${idx + 1}: ${slide.title}`}
-                  onClick={() => selectSlide(idx)}
-                  className="group flex min-h-[44px] items-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                >
-                  <span
-                    className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-out ${
-                      isActive
-                        ? 'w-9 bg-white/25 sm:w-12'
-                        : 'w-4 bg-white/40 group-hover:bg-white/75 sm:w-5'
-                    }`}
-                  >
-                    {isActive && (
-                      <span
-                        key={`progress-${slide.id}-${activeIndex}`}
-                        style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                        className="animate-hero-progress block h-full w-full rounded-full bg-cyan-400"
-                      />
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={goToPrev}
-              aria-label="Gambar sebelumnya"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors duration-200 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsUserPaused((prev) => !prev)}
-              aria-label={isUserPaused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
-              aria-pressed={isUserPaused}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors duration-200 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-            >
-              {isUserPaused ? (
-                <Play className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Pause className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={goToNext}
-              aria-label="Gambar berikutnya"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors duration-200 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-label="Filosofi layanan"
-        className="border-y border-line bg-band py-4"
-      >
-        <div className="mx-auto flex max-w-5xl items-start justify-center gap-2.5 px-5 text-center text-sm text-default sm:items-center sm:px-8">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary sm:mt-0" aria-hidden="true" />
-          <p className="leading-snug">
-            <span className="font-bold text-heading">{NOTE_STATEMENT.label}</span>{' '}
-            <span className="text-muted">{NOTE_STATEMENT.text}</span>
-          </p>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

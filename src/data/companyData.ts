@@ -5,7 +5,67 @@ export const MEDIA_ASSETS = {
   cashlessTap: '/src/assets/images/jpark_cashless_tap_1798014317758.jpg',
   dashboardOps: '/src/assets/images/jpark_dashboard_ops_1798014315472.jpg',
   portfolioTower: '/src/assets/images/jpark_portfolio_tower_1798014314502.jpg',
+  direksiKomisaris: '/src/assets/images/sas_direksi_komisaris_1798472950427.jpg',
+  dewanDireksi: '/src/assets/images/sas_dewan_direksi_1798473461905.jpg',
+  dewanKomisaris: '/src/assets/images/sas_dewan_komisaris_1798473462516.jpg',
+  teamJakarta: '/src/assets/images/sas_team_jakarta_1798473463835.jpg',
+  teamSurabaya: '/src/assets/images/sas_team_surabaya_1798473464367.jpg',
 };
+
+export type AboutSubSection = 'visi-misi' | 'team-kami';
+
+export interface TeamCardItem {
+  id: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+}
+
+export const TEAM_CARDS: TeamCardItem[] = [
+  {
+    id: 'direksi',
+    kicker: 'Pimpinan Eksekutif',
+    title: 'Direksi',
+    subtitle: 'PT Sejahtera Aman Sejati',
+    description:
+      'Memimpin arah strategis perusahaan, pengembangan teknologi aplikasi parkir pintar, serta kemitraan jangka panjang bersama pengelola properti nasional.',
+    image: MEDIA_ASSETS.dewanDireksi,
+    imageAlt: 'Jajaran Dewan Direksi PT Sejahtera Aman Sejati di kantor pusat Jakarta',
+  },
+  {
+    id: 'komisaris',
+    kicker: 'Dewan Pengawas',
+    title: 'Komisaris',
+    subtitle: 'Tata Kelola & Kepatuhan',
+    description:
+      'Menjalankan fungsi pengawasan independen atas kepatuhan operasional, transparansi audit keuangan, dan standar tata kelola perusahaan.',
+    image: MEDIA_ASSETS.dewanKomisaris,
+    imageAlt: 'Jajaran Dewan Komisaris PT Sejahtera Aman Sejati di ruang rapat eksekutif',
+  },
+  {
+    id: 'team-jakarta',
+    kicker: 'Operasional & Teknis',
+    title: 'Team Jakarta',
+    subtitle: 'Area Jabodetabek & Pusat',
+    description:
+      'Menangani survei lokasi, instalasi gerbang otomatis ANPR, integrasi pembayaran cashless, serta dukungan teknis 24/7 untuk wilayah Jabodetabek.',
+    image: MEDIA_ASSETS.teamJakarta,
+    imageAlt: 'Team Jakarta PT Sejahtera Aman Sejati di depan gerbang parkir otomatis',
+  },
+  {
+    id: 'team-surabaya',
+    kicker: 'Operasional & Teknis',
+    title: 'Team Surabaya',
+    subtitle: 'Area Jawa Timur & Indonesia Timur',
+    description:
+      'Mengawal implementasi sistem parkir digital, pemeliharaan preventif perangkat keras, dan pendampingan mitra properti di Surabaya dan sekitarnya.',
+    image: MEDIA_ASSETS.teamSurabaya,
+    imageAlt: 'Team Surabaya PT Sejahtera Aman Sejati di kawasan komersial Surabaya',
+  },
+];
 
 export interface HeroSlide {
   id: string;
@@ -391,6 +451,7 @@ export interface ArticleItem {
   title: string;
   excerpt: string;
   date: string;
+  isoDate: string;
   readTime: string;
   author: string;
   image: string;
@@ -406,6 +467,7 @@ export const ARTICLES: ArticleItem[] = [
     excerpt:
       'Transisi dari loket tunai ke pembayaran nontunai QRIS dan kartu tap mempercepat waktu transaksi gerbang sekaligus merapikan rekonsiliasi keuangan harian.',
     date: '14 Des 2026',
+    isoDate: '2026-12-14',
     readTime: '4 menit baca',
     author: 'Tim Produk SAS',
     image: MEDIA_ASSETS.cashlessTap,
@@ -423,6 +485,7 @@ export const ARTICLES: ArticleItem[] = [
     excerpt:
       'Pencocokan otomatis plat nomor kendaraan saat masuk dan keluar membantu menutup celah manipulasi tiket serta meningkatkan keamanan penghuni apartemen dan kantor.',
     date: '05 Des 2026',
+    isoDate: '2026-12-05',
     readTime: '5 menit baca',
     author: 'Divisi Rekayasa & IoT',
     image: MEDIA_ASSETS.hardwareAnpr,
@@ -440,6 +503,7 @@ export const ARTICLES: ArticleItem[] = [
     excerpt:
       'Visibilitas okupansi lantai, performa gerbang, dan laporan keuangan harian dalam satu layar memudahkan pengambilan keputusan berbasis data.',
     date: '22 Nov 2026',
+    isoDate: '2026-11-22',
     readTime: '4 menit baca',
     author: 'Tim Operasional SAS',
     image: MEDIA_ASSETS.dashboardOps,
@@ -457,6 +521,7 @@ export const ARTICLES: ArticleItem[] = [
     excerpt:
       'Mulai dari QR Access Pass hingga perpanjangan langganan mandiri, aplikasi mobile menghilangkan antrean administrasi bulanan di kantor pengelola.',
     date: '10 Nov 2026',
+    isoDate: '2026-11-10',
     readTime: '3 menit baca',
     author: 'Tim Produk SAS',
     image: MEDIA_ASSETS.mobileAppDashboard,
