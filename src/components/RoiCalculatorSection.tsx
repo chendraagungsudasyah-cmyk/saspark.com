@@ -159,7 +159,7 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
                     step={50}
                     value={input.slots}
                     onChange={(e) => handleFieldChange('slots', Number(e.target.value))}
-                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#0253a5] dark:accent-[#1fbee8]"
+                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#00529C] dark:accent-[#4DA8FF]"
                   />
                   <div className="mt-1 flex justify-between font-mono text-xs text-muted tabular-nums">
                     <span>50</span>
@@ -192,7 +192,7 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
                     onChange={(e) =>
                       handleFieldChange('turnoverPerDay', Number(e.target.value))
                     }
-                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#0253a5] dark:accent-[#1fbee8]"
+                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#00529C] dark:accent-[#4DA8FF]"
                   />
                   <div className="mt-1 flex justify-between font-mono text-xs text-muted tabular-nums">
                     <span>1,0x</span>
@@ -225,7 +225,7 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
                     onChange={(e) =>
                       handleFieldChange('avgFeeIdr', Number(e.target.value))
                     }
-                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#0253a5] dark:accent-[#1fbee8]"
+                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#00529C] dark:accent-[#4DA8FF]"
                   />
                   <div className="mt-1 flex justify-between font-mono text-xs text-muted tabular-nums">
                     <span>Rp 2.000</span>
@@ -258,7 +258,7 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
                     onChange={(e) =>
                       handleFieldChange('leakagePct', Number(e.target.value))
                     }
-                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#0253a5] dark:accent-[#1fbee8]"
+                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-line accent-[#00529C] dark:accent-[#4DA8FF]"
                   />
                   <div className="mt-1 flex justify-between font-mono text-xs text-muted tabular-nums">
                     <span>0%</span>
@@ -277,17 +277,17 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
 
           <div
             data-testid="roi-summary-panel"
-            className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-sas-slate-navy/60 bg-gradient-to-br from-[#07152B] via-[#0B1E3B] to-[#102A4A] p-6 text-white dark:border-line sm:p-8 lg:col-span-5"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-gradient-to-br from-[#001C3E] via-[#003166] to-[#00529C] p-6 text-white dark:border-line sm:p-8 lg:col-span-5"
           >
             <div
               aria-hidden="true"
               className="bg-navy-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_20%,#000_35%,transparent_100%)]"
             />
             <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-300">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8DC9FF]">
                 Hasil Simulasi Indikatif
               </p>
-              <p className="mt-4 text-sm text-slate-200">
+              <p className="mt-4 text-sm text-blue-100">
                 Estimasi potensi pendapatan terjaga per tahun
               </p>
               <p
@@ -299,25 +299,25 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
 
               <dl className="mt-5 divide-y divide-white/15 border-y border-white/15 text-sm">
                 <div className="flex items-center justify-between gap-4 py-3">
-                  <dt className="text-slate-300">Potensi terjaga / bulan</dt>
+                  <dt className="text-blue-100/85">Potensi terjaga / bulan</dt>
                   <dd className="whitespace-nowrap font-mono font-semibold text-white tabular-nums">
                     {formatRupiah(result.estimatedMonthlyRecovery)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
-                  <dt className="text-slate-300">Volume kendaraan / hari</dt>
+                  <dt className="text-blue-100/85">Volume kendaraan / hari</dt>
                   <dd className="whitespace-nowrap font-mono font-semibold text-white tabular-nums">
                     {result.dailyVehicles.toLocaleString('id-ID')} unit
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
-                  <dt className="text-slate-300">Waktu gerbang dihemat / hari</dt>
-                  <dd className="whitespace-nowrap font-mono font-semibold text-sky-300 tabular-nums">
+                  <dt className="text-blue-100/85">Waktu gerbang dihemat / hari</dt>
+                  <dd className="whitespace-nowrap font-mono font-semibold text-[#8DC9FF] tabular-nums">
                     {result.dailyHoursSavedAtGate.toLocaleString('id-ID')} jam
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
-                  <dt className="text-slate-300">Rekomendasi awal</dt>
+                  <dt className="text-blue-100/85">Rekomendasi awal</dt>
                   <dd className="text-right font-semibold text-white">
                     {result.recommendedPackage}
                   </dd>
@@ -329,7 +329,7 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
               <button
                 type="button"
                 onClick={handleRequestDemo}
-                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-lg bg-primary-solid px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-solid-hover"
+                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#F58220] px-5 py-2.5 text-sm font-bold text-[#001C3E] shadow-sm transition-colors hover:bg-[#E07010]"
               >
                 Ajukan Demo dengan Estimasi Ini
               </button>

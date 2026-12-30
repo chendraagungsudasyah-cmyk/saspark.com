@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
-import type { AboutSubSection } from '../data/companyData';
+import { ChevronDown, Menu, Phone, X } from 'lucide-react';
+import { CONTACT_INFO, type AboutSubSection } from '../data/companyData';
 import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderProps {
@@ -10,11 +10,10 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
-  { href: '#beranda', label: 'Beranda' },
+  { href: '#solusi', label: 'Solusi' },
+  { href: '#fitur', label: 'Fitur' },
+  { href: '#skema-kerja-sama', label: 'Skema Kerja Sama' },
   { href: '#tentang', label: 'Tentang Kami', hasSubMenu: true },
-  { href: '#layanan', label: 'Layanan' },
-  { href: '#portofolio', label: 'Portofolio' },
-  { href: '#artikel', label: 'Artikel' },
   { href: '#kontak', label: 'Kontak' },
 ];
 
@@ -32,7 +31,7 @@ export function Header({
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeHref, setActiveHref] = useState('#beranda');
+  const [activeHref, setActiveHref] = useState('');
   const aboutDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const aboutMenuOpen = hoverOpen || pinnedOpen;
@@ -42,7 +41,7 @@ export function Header({
       setScrolled(window.scrollY > 12);
 
       const scrollOffset = window.scrollY + 160;
-      let current = '#beranda';
+      let current = '';
       for (const link of NAV_LINKS) {
         const el = document.querySelector(link.href) as HTMLElement | null;
         if (el) {
@@ -104,11 +103,11 @@ export function Header({
     <header
       className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ${
         scrolled
-          ? 'border-line bg-page/85 backdrop-blur-lg'
-          : 'border-line/50 bg-page/95 backdrop-blur-sm'
+          ? 'border-line bg-page/90 backdrop-blur-lg'
+          : 'border-line bg-page'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-[70px] lg:gap-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-[72px] lg:gap-6">
         <a
           href="#beranda"
           className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-base font-extrabold tracking-[-0.02em] text-heading sm:text-[17px]"
@@ -116,16 +115,16 @@ export function Header({
           <img
             src="/assets/saspark-mark.png"
             alt="Logo PT Sejahtera Aman Sejati"
-            width={36}
-            height={36}
-            className="h-9 w-9 shrink-0 object-contain"
+            width={34}
+            height={34}
+            className="h-8.5 w-8.5 shrink-0 object-contain"
           />
           <span>PT Sejahtera Aman Sejati</span>
         </a>
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-5 lg:flex xl:gap-7"
+          className="hidden items-center gap-5 lg:flex xl:gap-6"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeHref === link.href;
@@ -220,15 +219,27 @@ export function Header({
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+          <a
+            href={`tel:${CONTACT_INFO.whatsapp.replace(/\s+/g, '')}`}
+            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-heading transition-colors hover:text-primary xl:inline-flex"
+          >
+            <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span className="tabular-nums">{CONTACT_INFO.whatsapp}</span>
+          </a>
+
           <ThemeToggle />
 
           <button
             type="button"
-            onClick={() => onScheduleDemo()}
-            className="hidden min-h-[40px] shrink-0 whitespace-nowrap rounded-lg bg-primary-solid px-4.5 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-primary-solid-hover focus-visible:outline-2 focus-visible:outline-offset-2 sm:inline-flex sm:items-center"
+            onClick={() =>
+              onScheduleDemo(
+                'Saya ingin menjadwalkan konsultasi & estimasi pendapatan parkir gratis.',
+              )
+            }
+            className="hidden min-h-[40px] shrink-0 whitespace-nowrap rounded-lg bg-[#F58220] px-4.5 py-2 text-sm font-bold text-[#001C3E] transition-colors duration-150 hover:bg-[#E07010] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F58220] sm:inline-flex sm:items-center"
           >
-            Jadwalkan Demo
+            Konsultasi Gratis
           </button>
 
           <button
@@ -302,11 +313,13 @@ export function Header({
             type="button"
             onClick={() => {
               setMobileOpen(false);
-              onScheduleDemo();
+              onScheduleDemo(
+                'Saya ingin menjadwalkan konsultasi & estimasi pendapatan parkir gratis.',
+              );
             }}
-            className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-primary-solid px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-solid-hover"
+            className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#F58220] px-5 py-2.5 text-sm font-bold text-[#001C3E] transition-colors hover:bg-[#E07010]"
           >
-            Jadwalkan Demo
+            Konsultasi Gratis
           </button>
         </nav>
       )}

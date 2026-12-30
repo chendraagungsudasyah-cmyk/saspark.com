@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
-import { ArticlesSection } from './components/ArticlesSection';
 import { BackToTop } from './components/BackToTop';
-import {
-  ClientCloudSection,
-  PortfolioAndQuoteSection,
-} from './components/ClientsAndTestimonials';
+import { PortfolioAndQuoteSection } from './components/ClientsAndTestimonials';
 import { ContactSection, type PresetLead } from './components/ContactSection';
-import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import {
+  PartnershipSchemesSection,
+  PropertySegmentsSection,
+  TechnologyFeaturesSection,
+  TrustLogoStrip,
+} from './components/ReferenceFunnelSections';
 import { RoiCalculatorSection } from './components/RoiCalculatorSection';
-import { SolutionsSection } from './components/SolutionsSection';
 import { WhatsAppFloat } from './components/WhatsAppFloat';
 import type { AboutSubSection } from './data/companyData';
 
 export default function App() {
   const [presetLead, setPresetLead] = useState<PresetLead | null>(null);
+  const [selectedHeroProperty, setSelectedHeroProperty] = useState<string>('');
   const [activeAboutTab, setActiveAboutTab] = useState<AboutSubSection>(() => {
     if (typeof window !== 'undefined' && window.location.hash === '#team-kami') {
       return 'team-kami';
@@ -47,9 +48,17 @@ export default function App() {
     }
   };
 
+  const handleSelectPropertySegment = (propertyType: string) => {
+    setSelectedHeroProperty(propertyType);
+    const target = document.getElementById('form-hero');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const handleNavigateContact = (
     message?: string,
-    targetId: 'form-penawaran' | 'kontak' | 'estimasi-roi' = 'form-penawaran',
+    targetId: 'form-penawaran' | 'form-hero' | 'estimasi-roi' = 'form-penawaran',
   ) => {
     if (message) {
       setPresetLead({ message, source: 'contact_form', nonce: Date.now() });
@@ -74,7 +83,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-band text-default transition-colors duration-200">
+    <div className="min-h-screen bg-page text-default transition-colors duration-200">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary-solid focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
@@ -84,35 +93,52 @@ export default function App() {
       <Header
         activeAboutTab={activeAboutTab}
         onSelectAboutTab={(tab) => handleSelectAboutTab(tab, true)}
-        onScheduleDemo={(msg) => handleNavigateContact(msg, 'form-penawaran')}
+        onScheduleDemo={() => handleNavigateContact(undefined, 'form-hero')}
       />
       <main id="konten-utama" tabIndex={-1} className="focus:outline-none">
-        <HeroSection
-          onConsult={() =>
+        {/* 1. Hero & Lead Form */}
+        <HeroSection selectedProperty={selectedHeroProperty} />
+
+        {/* Immediate Trust Strip */}
+        <TrustLogoStrip />
+
+        {/* 2. Target Properti */}
+        <PropertySegmentsSection onSelectProperty={handleSelectPropertySegment} />
+
+        {/* 3. Teknologi & Fitur Unggulan */}
+        <TechnologyFeaturesSection />
+
+        {/* 4. Skema Kerja Sama & Horizontal 4-Step Flow */}
+        <PartnershipSchemesSection
+          onSelectScheme={(schemeName) =>
             handleNavigateContact(
-              'Saya ingin konsultasi & jadwal demo terkait sistem parkir digital.',
+              `Tertarik dengan skema ${schemeName}. Mohon jadwal survei lokasi & proposal.`,
               'form-penawaran',
             )
           }
         />
+
+        {/* 5. Social Proof, Portofolio & Testimoni */}
+        <PortfolioAndQuoteSection
+          onRequestCaseStudy={(projectTitle) =>
+            handleNavigateContact(
+              `Mohon kirimkan proposal & studi kasus serupa dengan ${projectTitle}.`,
+              'form-penawaran',
+            )
+          }
+        />
+
+        {/* ROI Estimator (supporting conversion tool) */}
+        <RoiCalculatorSection onApplyToDemo={handleApplyRoiToDemo} />
+
+        {/* Tentang Kami (Visi & Misi + 4 Swipeable Team Cards preserved) */}
         <AboutSection
           activeTab={activeAboutTab}
           onTabChange={(tab) => handleSelectAboutTab(tab, false)}
           onWatchShowcase={() => handleNavigateContact(undefined, 'estimasi-roi')}
         />
-        <SolutionsSection
-          onRequestSolutionDemo={(solutionTitle) =>
-            handleNavigateContact(
-              `Mohon jadwalkan demo untuk solusi: ${solutionTitle}.`,
-              'form-penawaran',
-            )
-          }
-        />
-        <RoiCalculatorSection onApplyToDemo={handleApplyRoiToDemo} />
-        <PortfolioAndQuoteSection />
-        <ArticlesSection />
-        <ClientCloudSection />
-        <FaqSection />
+
+        {/* 6. Deep Navy Closing CTA Banner & WhatsApp Form */}
         <ContactSection presetLead={presetLead} />
       </main>
       <Footer onSelectAboutTab={(tab) => handleSelectAboutTab(tab, true)} />

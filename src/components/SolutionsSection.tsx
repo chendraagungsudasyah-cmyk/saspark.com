@@ -151,7 +151,7 @@ export function SolutionsSection({ onRequestSolutionDemo }: SolutionsSectionProp
                 onClick={() => onRequestSolutionDemo(current.title)}
                 className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-primary-solid px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-solid-hover"
               >
-                Minta Demo Solusi Ini
+                Minta Penawaran Solusi Ini
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

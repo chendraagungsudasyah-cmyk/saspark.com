@@ -245,10 +245,10 @@ export function AboutSection({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#001733]/92 via-[#00224A]/30 to-transparent"
             />
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
-              <p className="text-xs font-medium text-cyan-300">Command Center · 24/7</p>
+              <p className="text-xs font-medium text-[#8DC9FF]">Command Center · 24/7</p>
               <p className="mt-1 font-display text-lg font-bold leading-snug text-white">
                 Monitoring Okupansi &amp; Audit Transaksi Terpusat
               </p>
@@ -260,7 +260,7 @@ export function AboutSection({
             type="button"
             onClick={onWatchShowcase}
             aria-label="Lihat simulasi ROI dan demo sistem parkir"
-            className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl border border-sas-slate-navy/60 bg-gradient-to-br from-[#061224] via-[#0B1E3B] to-[#0D274D] p-6 text-left text-white sm:p-8 lg:col-span-5"
+            className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-gradient-to-br from-[#001C3E] via-[#003166] to-[#00529C] p-6 text-left text-white sm:p-8 lg:col-span-5"
           >
             <div
               aria-hidden="true"
@@ -268,23 +268,23 @@ export function AboutSection({
             />
             <div className="relative flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-cyan-300">Sekilas Sistem Kami</p>
+                <p className="text-xs font-medium text-[#8DC9FF]">Sekilas Sistem Kami</p>
                 <h3 className="mt-2 font-display text-xl font-bold leading-snug text-white sm:text-2xl">
                   Teknologi Parkir untuk Properti Modern
                 </h3>
               </div>
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cyan-400 text-slate-950 transition-transform duration-200 group-hover:scale-110">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F58220] text-[#001C3E] transition-transform duration-200 group-hover:scale-110">
                 <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
               </span>
             </div>
-            <p className="relative mt-6 text-xs leading-relaxed text-slate-200/90 sm:text-sm">
+            <p className="relative mt-6 text-xs leading-relaxed text-blue-100/90 sm:text-sm">
               Uji simulasi potensi pemulihan pendapatan dan penghematan waktu gerbang
               sesuai kapasitas slot gedung Anda.
             </p>
           </button>
 
           {/* Wide Architectural Property Photo Bento Tile (7 cols) */}
-          <div className="group relative min-h-[260px] overflow-hidden rounded-3xl border border-line bg-slate-900 lg:col-span-7">
+          <div className="group relative min-h-[260px] overflow-hidden rounded-3xl border border-line bg-[#001C3E] lg:col-span-7">
             <ResilientImage
               src={MEDIA_ASSETS.portfolioTower}
               alt="Kompleks gedung perkantoran dan pusat perbelanjaan dengan manajemen parkir pintar"
@@ -295,11 +295,11 @@ export function AboutSection({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#001733]/92 via-[#00224A]/30 to-transparent"
             />
             <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-6 sm:p-7">
               <div>
-                <p className="text-xs font-medium text-cyan-300">
+                <p className="text-xs font-medium text-[#8DC9FF]">
                   Perkantoran · Mal · Apartemen · Rumah Sakit
                 </p>
                 <p className="mt-1 font-display text-lg font-bold leading-snug text-white sm:text-xl">
@@ -308,7 +308,7 @@ export function AboutSection({
               </div>
               <a
                 href="#portofolio"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-slate-950/40 text-white transition-colors hover:bg-white hover:text-slate-950"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-[#001733]/45 text-white transition-colors hover:bg-white hover:text-[#001C3E]"
                 aria-label="Lihat portofolio kami"
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -31,7 +31,7 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#07152B] via-[#0B1E3B] to-[#0253a5] p-6 text-center text-white ${className}`}
+        className={`flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#001C3E] via-[#003166] to-[#00529C] p-6 text-center text-white ${className}`}
       >
         <Building2 className="h-10 w-10 text-white/85" aria-hidden="true" />
         <span className="font-display text-sm font-semibold tracking-tight text-white">

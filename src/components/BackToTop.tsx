@@ -32,7 +32,7 @@ export function BackToTop() {
       data-testid="back-to-top"
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
-      className={`fixed right-5 bottom-[78px] z-30 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-card text-heading shadow-lg shadow-slate-900/15 transition-all duration-200 hover:border-primary/60 hover:text-primary dark:shadow-black/50 sm:right-6 sm:bottom-[84px] ${
+      className={`fixed right-4 bottom-[68px] z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-heading shadow-lg shadow-slate-900/15 transition-all duration-200 hover:border-primary/60 hover:text-primary dark:shadow-black/50 md:right-6 md:bottom-[84px] md:h-11 md:w-11 ${
         visible
           ? 'translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-3 opacity-0'

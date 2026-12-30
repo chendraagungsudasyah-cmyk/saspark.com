@@ -415,7 +415,7 @@ export function LeadCaptureForm({
               maxLength={DEMO_FIELD_LIMITS.contact.max}
               value={form.contact}
               onChange={(e) => updateField('contact', e.target.value)}
-              placeholder="nama@perusahaan.co.id atau 0812..."
+              placeholder="Email atau 0812..."
               aria-invalid={Boolean(errors.contact)}
               aria-describedby={
                 errors.contact ? `${formPrefix}-contact-error` : undefined
@@ -451,7 +451,7 @@ export function LeadCaptureForm({
               maxLength={DEMO_FIELD_LIMITS.slotInfo.max}
               value={form.slotInfo}
               onChange={(e) => updateField('slotInfo', e.target.value)}
-              placeholder="Contoh: 450 slot · Jakarta Selatan"
+              placeholder="Mis. 450 slot · Jakarta"
               aria-invalid={Boolean(errors.slotInfo)}
               aria-describedby={
                 errors.slotInfo ? `${formPrefix}-slotInfo-error` : undefined

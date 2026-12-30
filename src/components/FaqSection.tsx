@@ -88,6 +88,13 @@ export function FaqSection() {
                 );
               })}
             </div>
+
+            <a
+              href="#form-penawaran"
+              className="mt-6 inline-flex items-center gap-1.5 border-t border-white/15 pt-4 text-xs font-semibold text-cyan-300 transition-colors hover:text-cyan-200 sm:text-sm"
+            >
+              <span>Masih ada pertanyaan? Konsultasi gratis →</span>
+            </a>
           </div>
 
           {/* Right Dark Bento Accordion Container */}
