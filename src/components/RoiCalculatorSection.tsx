@@ -7,6 +7,8 @@ import {
   formatSlotCount,
   type RoiInput,
 } from '../utils/parkingCalculator';
+import { MEDIA_ASSETS } from '../data/companyData';
+import { ResilientImage } from './ResilientImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface SectorPreset {
@@ -277,11 +279,19 @@ export function RoiCalculatorSection({ onApplyToDemo }: RoiCalculatorSectionProp
 
           <div
             data-testid="roi-summary-panel"
-            className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-gradient-to-br from-[#001C3E] via-[#003166] to-[#00529C] p-6 text-white dark:border-line sm:p-8 lg:col-span-5"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-[#001C3E] p-6 text-white dark:border-line sm:p-8 lg:col-span-5"
           >
+            <ResilientImage
+              src={MEDIA_ASSETS.heroGate}
+              alt=""
+              width={1200}
+              height={900}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+              fallbackLabel="Estimasi ROI"
+            />
             <div
               aria-hidden="true"
-              className="bg-navy-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_20%,#000_35%,transparent_100%)]"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#001733]/92 via-[#002D62]/82 to-[#00529C]/78"
             />
             <div className="relative">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8DC9FF]">

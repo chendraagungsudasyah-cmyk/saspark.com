@@ -99,18 +99,22 @@ export function Header({
     onSelectAboutTab(tab);
   };
 
+  const overHero = !scrolled && !mobileOpen;
+
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ${
-        scrolled
-          ? 'border-line bg-page/90 backdrop-blur-lg'
-          : 'border-line bg-page'
+      className={`fixed inset-x-0 top-0 z-40 w-full border-b transition-all duration-200 ${
+        overHero
+          ? 'border-white/15 bg-[#001733]/35 backdrop-blur-md'
+          : 'border-line bg-page/95 backdrop-blur-xl shadow-xs'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-[72px] lg:gap-6">
         <a
           href="#beranda"
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-base font-extrabold tracking-[-0.02em] text-heading sm:text-[17px]"
+          className={`inline-flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-base font-extrabold tracking-[-0.02em] transition-colors sm:text-[17px] ${
+            overHero ? 'text-white' : 'text-heading'
+          }`}
         >
           <img
             src="/assets/saspark-mark.png"
@@ -144,9 +148,13 @@ export function Header({
                     aria-haspopup="menu"
                     onClick={handleAboutTriggerClick}
                     className={`relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-2 text-sm font-medium transition-colors duration-150 ${
-                      isActive
-                        ? 'font-semibold text-primary'
-                        : 'text-default hover:text-primary'
+                      overHero
+                        ? isActive
+                          ? 'font-semibold text-[#8DC9FF]'
+                          : 'text-white/90 hover:text-[#8DC9FF]'
+                        : isActive
+                          ? 'font-semibold text-primary'
+                          : 'text-default hover:text-primary'
                     }`}
                   >
                     <span>{link.label}</span>
@@ -159,7 +167,9 @@ export function Header({
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0.5 h-0.5 rounded-full bg-primary"
+                        className={`absolute inset-x-0 bottom-0.5 h-0.5 rounded-full ${
+                          overHero ? 'bg-[#8DC9FF]' : 'bg-primary'
+                        }`}
                       />
                     )}
                   </button>
@@ -202,16 +212,22 @@ export function Header({
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
                 className={`relative shrink-0 whitespace-nowrap py-2 text-sm font-medium transition-colors duration-150 ${
-                  isActive
-                    ? 'font-semibold text-primary'
-                    : 'text-default hover:text-primary'
+                  overHero
+                    ? isActive
+                      ? 'font-semibold text-[#8DC9FF]'
+                      : 'text-white/90 hover:text-[#8DC9FF]'
+                    : isActive
+                      ? 'font-semibold text-primary'
+                      : 'text-default hover:text-primary'
                 }`}
               >
                 {link.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0.5 h-0.5 rounded-full bg-primary"
+                    className={`absolute inset-x-0 bottom-0.5 h-0.5 rounded-full ${
+                      overHero ? 'bg-[#8DC9FF]' : 'bg-primary'
+                    }`}
                   />
                 )}
               </a>
@@ -222,13 +238,20 @@ export function Header({
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <a
             href={`tel:${CONTACT_INFO.whatsapp.replace(/\s+/g, '')}`}
-            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-heading transition-colors hover:text-primary xl:inline-flex"
+            className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold transition-colors xl:inline-flex ${
+              overHero
+                ? 'text-white hover:text-[#8DC9FF]'
+                : 'text-heading hover:text-primary'
+            }`}
           >
-            <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Phone
+              className={`h-3.5 w-3.5 ${overHero ? 'text-[#8DC9FF]' : 'text-primary'}`}
+              aria-hidden="true"
+            />
             <span className="tabular-nums">{CONTACT_INFO.whatsapp}</span>
           </a>
 
-          <ThemeToggle />
+          <ThemeToggle onDarkHero={overHero} />
 
           <button
             type="button"
@@ -248,7 +271,11 @@ export function Header({
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-card text-heading transition-colors hover:bg-band lg:hidden"
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors lg:hidden ${
+              overHero
+                ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                : 'border-line bg-card text-heading hover:bg-band'
+            }`}
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />

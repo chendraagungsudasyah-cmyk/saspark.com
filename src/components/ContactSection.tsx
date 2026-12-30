@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { CONTACT_INFO } from '../data/companyData';
+import { CONTACT_INFO, MEDIA_ASSETS } from '../data/companyData';
+import { ResilientImage } from './ResilientImage';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import {
   buildWhatsAppUrl,
@@ -134,35 +135,48 @@ export function ContactSection({ presetLead }: ContactSectionProps) {
     <section
       id="kontak"
       aria-label="Ajakan penutup dan formulir survei gratis"
-      className="scroll-mt-20 bg-gradient-to-br from-[#00224A] via-[#003875] to-[#00529C] py-14 text-white sm:py-16"
+      className="relative scroll-mt-20 overflow-hidden bg-[#001C3E] py-16 text-white sm:py-20 lg:py-24"
     >
+      <ResilientImage
+        src={MEDIA_ASSETS.partnershipSkyline}
+        alt=""
+        width={1200}
+        height={900}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        fallbackLabel="Kontak PT Sejahtera Aman Sejati"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#001733]/92 via-[#002D62]/84 to-[#004A8F]/74"
+      />
       <div
         id="form-penawaran"
-        className="scroll-mt-24 mx-auto max-w-6xl px-5 sm:px-8"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-5 sm:px-8"
       >
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Copy Column */}
           <div className="lg:col-span-5">
-            <h2 className="text-balance font-display text-[clamp(1.75rem,3vw,2.3rem)] font-extrabold leading-[1.15] tracking-tight text-white">
+            <p className="text-xs font-bold text-[#FFAF66]">Konsultasi &amp; Survei Gratis</p>
+            <h2 className="mt-2 text-balance font-display text-[clamp(1.85rem,3.2vw,2.55rem)] font-extrabold leading-[1.12] tracking-tight text-white">
               Siap Mengoptimalkan
               <br />
               Lahan Parkir Anda?
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-blue-100/90 sm:text-[15px]">
+            <p className="mt-3.5 text-sm leading-relaxed text-blue-100/95 sm:text-[15px]">
               Dapatkan survei lokasi, pemetaan gerbang otomatis, dan estimasi pendapatan
               gratis untuk Mall, Rumah Sakit, Kantor, maupun Kawasan Komersial.
             </p>
-            <address className="mt-5 space-y-1 text-xs not-italic text-blue-200/80">
+            <address className="mt-6 space-y-1 text-xs not-italic text-blue-100/85">
               <p>{CONTACT_INFO.address}</p>
-              <p className="font-mono text-blue-100 tabular-nums">
+              <p className="font-mono text-white tabular-nums">
                 {CONTACT_INFO.phone} · {CONTACT_INFO.email}
               </p>
             </address>
           </div>
 
-          {/* Right Compact White Form Card matching reference mockup */}
+          {/* Right Compact Frosted White Form Card */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/15 bg-card p-5 text-default shadow-2xl shadow-[#001733]/40 sm:p-6">
+            <div className="rounded-2xl border border-white/30 bg-card/95 p-5 text-default shadow-2xl shadow-[#00122A]/50 backdrop-blur-xl dark:border-[#4DA8FF]/25 dark:bg-[#001C3E]/90 sm:p-7">
               {submitted && (
                 <div
                   role="status"

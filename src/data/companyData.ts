@@ -10,6 +10,10 @@ export const MEDIA_ASSETS = {
   dewanKomisaris: '/src/assets/images/sas_dewan_komisaris_1798473462516.jpg',
   teamJakarta: '/src/assets/images/sas_team_jakarta_1798473463835.jpg',
   teamSurabaya: '/src/assets/images/sas_team_surabaya_1798473464367.jpg',
+  mallImmersive: '/src/assets/images/sas_mall_parking_immersive_1798619392663.jpg',
+  hospitalImmersive: '/src/assets/images/sas_hospital_parking_immersive_1798619392133.jpg',
+  commercialImmersive: '/src/assets/images/sas_commercial_market_immersive_1798619392757.jpg',
+  partnershipSkyline: '/src/assets/images/sas_partnership_skyline_immersive_1798619393141.jpg',
 };
 
 export type AboutSubSection = 'visi-misi' | 'team-kami';

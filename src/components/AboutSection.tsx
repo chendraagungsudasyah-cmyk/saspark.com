@@ -260,11 +260,19 @@ export function AboutSection({
             type="button"
             onClick={onWatchShowcase}
             aria-label="Lihat simulasi ROI dan demo sistem parkir"
-            className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-gradient-to-br from-[#001C3E] via-[#003166] to-[#00529C] p-6 text-left text-white sm:p-8 lg:col-span-5"
+            className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-[#001C3E] p-6 text-left text-white sm:p-8 lg:col-span-5"
           >
+            <ResilientImage
+              src={MEDIA_ASSETS.mobileAppDashboard}
+              alt=""
+              width={1024}
+              height={768}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              fallbackLabel="Sekilas Sistem Kami"
+            />
             <div
               aria-hidden="true"
-              className="bg-navy-grid pointer-events-none absolute inset-0 opacity-60"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#001733]/90 via-[#002D62]/75 to-[#00529C]/65"
             />
             <div className="relative flex items-start justify-between gap-4">
               <div>

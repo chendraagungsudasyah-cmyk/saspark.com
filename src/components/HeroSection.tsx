@@ -179,7 +179,7 @@ export function HeroSection({ selectedProperty }: HeroSectionProps) {
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative scroll-mt-20 overflow-hidden bg-[#002A5C] py-12 text-white sm:py-16 lg:py-20"
+      className="relative flex min-h-[min(100svh,880px)] scroll-mt-20 items-center overflow-hidden bg-[#001C3E] pb-16 pt-24 text-white sm:pb-20 sm:pt-28 lg:py-28"
     >
       {/* Full-Width Photographic Carousel Background with Fade-Out/Reveal Transitions */}
       <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
@@ -212,12 +212,12 @@ export function HeroSection({ selectedProperty }: HeroSectionProps) {
             </div>
           );
         })}
-        {/* BRI Royal Blue Left-to-Right Scrim */}
-        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-r from-[#00224A]/95 via-[#003E7E]/88 to-[#00529C]/55" />
-        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-[#001F44]/75 via-transparent to-[#00224A]/45" />
+        {/* Cinematic BRI Royal Blue Scrim — balances vivid photography & AA+ text contrast */}
+        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-r from-[#001836]/90 via-[#00346E]/60 to-[#001C3E]/38" />
+        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-[#001733]/88 via-transparent to-[#001733]/48" />
       </div>
 
-      <div className="relative z-30 mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative z-30 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left 7-col Lead Hook, Value Proposition & 3 Checkmarks */}
           <div className="lg:col-span-7">

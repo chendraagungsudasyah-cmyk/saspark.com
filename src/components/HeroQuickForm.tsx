@@ -180,7 +180,7 @@ export function HeroQuickForm({
   return (
     <div
       id="form-hero"
-      className="scroll-mt-24 rounded-2xl border border-line bg-card p-6 text-default shadow-2xl shadow-slate-950/35 sm:p-7"
+      className="scroll-mt-24 rounded-2xl border border-white/35 bg-card/95 p-6 text-default shadow-2xl shadow-[#00122A]/50 backdrop-blur-xl dark:border-[#4DA8FF]/25 dark:bg-[#001C3E]/90 sm:p-7"
     >
       <h2 className="text-center font-display text-lg font-bold leading-snug text-heading sm:text-xl">
         Konsultasi &amp; Estimasi

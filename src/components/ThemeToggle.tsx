@@ -8,7 +8,11 @@ function getInitialIsDark(): boolean {
   return document.documentElement.classList.contains('dark');
 }
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  onDarkHero?: boolean;
+}
+
+export function ThemeToggle({ onDarkHero = false }: ThemeToggleProps) {
   const [isDark, setIsDark] = useState<boolean>(getInitialIsDark);
 
   useEffect(() => {
@@ -32,12 +36,19 @@ export function ThemeToggle() {
       aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
       title={isDark ? 'Mode terang' : 'Mode gelap'}
       data-testid="theme-toggle"
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-card text-heading transition-colors duration-150 hover:bg-band focus-visible:outline-2 focus-visible:outline-offset-2"
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        onDarkHero
+          ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:outline-white'
+          : 'border-line bg-card text-heading hover:bg-band'
+      }`}
     >
       {isDark ? (
-        <Sun className="h-[18px] w-[18px] text-amber-400" aria-hidden="true" />
+        <Sun className="h-[18px] w-[18px] text-amber-300" aria-hidden="true" />
       ) : (
-        <Moon className="h-[18px] w-[18px] text-slate-700" aria-hidden="true" />
+        <Moon
+          className={`h-[18px] w-[18px] ${onDarkHero ? 'text-white' : 'text-slate-700'}`}
+          aria-hidden="true"
+        />
       )}
     </button>
   );
