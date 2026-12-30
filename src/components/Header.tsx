@@ -10,16 +10,19 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
-  { href: '#solusi', label: 'Solusi' },
-  { href: '#fitur', label: 'Fitur' },
-  { href: '#skema-kerja-sama', label: 'Skema Kerja Sama' },
+  { href: '#beranda', label: 'Beranda' },
   { href: '#tentang', label: 'Tentang Kami', hasSubMenu: true },
+  { href: '#solusi', label: 'Layanan' },
+  { href: '#portofolio', label: 'Portofolio' },
+  { href: '#artikel', label: 'Artikel' },
   { href: '#kontak', label: 'Kontak' },
 ];
 
 const ABOUT_SUBMENU: { id: AboutSubSection; href: string; label: string }[] = [
+  { id: 'profil-perusahaan', href: '#profil-perusahaan', label: 'Profil Perusahaan' },
   { id: 'visi-misi', href: '#visi-misi', label: 'Visi & Misi' },
-  { id: 'team-kami', href: '#team-kami', label: 'Team Kami' },
+  { id: 'direksi', href: '#direksi', label: 'Direksi' },
+  { id: 'faq', href: '#faq', label: 'FAQ' },
 ];
 
 export function Header({
@@ -96,6 +99,7 @@ export function Header({
     setHoverOpen(false);
     setPinnedOpen(false);
     setMobileOpen(false);
+    window.history.replaceState(null, '', `#${tab}`);
     onSelectAboutTab(tab);
   };
 
@@ -128,7 +132,7 @@ export function Header({
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-5 lg:flex xl:gap-6"
+          className="hidden items-center gap-4 lg:flex xl:gap-5"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeHref === link.href;
@@ -180,7 +184,7 @@ export function Header({
                       aria-label="Sub menu Tentang Kami"
                       className="absolute left-0 top-full z-50 pt-1.5"
                     >
-                      <div className="min-w-[180px] rounded-xl border border-line bg-card p-1.5 shadow-lg shadow-slate-900/10 dark:shadow-black/50">
+                      <div className="min-w-[205px] rounded-xl border border-line bg-card p-1.5 shadow-lg shadow-slate-900/10 dark:shadow-black/50">
                         {ABOUT_SUBMENU.map((item) => {
                           const isSubActive = activeAboutTab === item.id;
                           return (
@@ -189,7 +193,7 @@ export function Header({
                               type="button"
                               role="menuitem"
                               onClick={() => handleSubMenuSelect(item.id)}
-                              className={`flex min-h-[40px] w-full items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-left text-sm transition-colors ${
+                              className={`flex min-h-[40px] w-full cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
                                 isSubActive
                                   ? 'bg-primary/10 font-semibold text-primary'
                                   : 'font-medium text-default hover:bg-band hover:text-primary'

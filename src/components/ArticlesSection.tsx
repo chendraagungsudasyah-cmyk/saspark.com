@@ -40,13 +40,14 @@ export function ArticlesSection() {
   return (
     <section
       id="artikel"
-      className="bg-band scroll-mt-20 py-10 sm:py-14"
+      aria-label="Artikel dan wawasan manajemen parkir"
+      className="scroll-mt-20 bg-[#001733]"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="bg-page py-12 sm:py-14">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
           <div>
-            <p className="text-xs font-semibold text-primary">Wawasan &amp; Panduan</p>
-            <h2 className="mt-1.5 font-display text-[clamp(1.85rem,3.4vw,2.55rem)] font-bold tracking-tight text-heading">
+            <p className="text-xs font-bold text-primary">Wawasan &amp; Panduan</p>
+            <h2 className="mt-1.5 font-display text-[clamp(1.65rem,3vw,2.35rem)] font-extrabold tracking-tight text-heading">
               Artikel Populer
             </h2>
           </div>
@@ -55,126 +56,108 @@ export function ArticlesSection() {
             operasional parkir modern.
           </p>
         </div>
+      </div>
 
-        {/* Asymmetric Articles Bento Grid */}
-        <div
-          data-testid="sas-articles-layout"
-          className="mt-7 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12"
-        >
-          {featuredArticle && (
-            <article
-              data-testid="featured-article-card"
-              className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-card transition-colors hover:border-primary/45 lg:col-span-7"
+      {/* Full-bleed edge-to-edge immersive articles photo mosaic */}
+      <div
+        data-testid="sas-articles-layout"
+        className="grid grid-cols-1 gap-px bg-[#001733] lg:grid-cols-12"
+      >
+        {featuredArticle && (
+          <article
+            data-testid="featured-article-card"
+            className="group relative min-h-[420px] overflow-hidden bg-[#001C3E] lg:col-span-7 lg:min-h-[560px]"
+          >
+            <ResilientImage
+              src={featuredArticle.image}
+              alt={featuredArticle.imageAlt}
+              width={1200}
+              height={750}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              fallbackLabel={featuredArticle.category}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#00142E]/95 via-[#00224A]/60 via-45% to-[#001733]/15"
+            />
+            <button
+              type="button"
+              onClick={(e) => openArticle(featuredArticle, e.currentTarget)}
+              aria-label={`Baca artikel unggulan: ${featuredArticle.title}`}
+              className="relative flex h-full w-full flex-col justify-end p-6 text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#F58220] sm:p-9 lg:p-11"
             >
+              <p className="flex flex-wrap items-center gap-x-2 text-xs text-blue-100/90">
+                <span className="font-bold text-[#8DC9FF]">
+                  {featuredArticle.category}
+                </span>
+                <span aria-hidden="true">·</span>
+                <time dateTime={featuredArticle.isoDate}>{featuredArticle.date}</time>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {featuredArticle.readTime}
+                </span>
+              </p>
+              <h3 className="mt-2.5 max-w-2xl font-display text-2xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl">
+                {featuredArticle.title}
+              </h3>
+              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-blue-100/90">
+                {featuredArticle.excerpt}
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#FFAF66] transition-transform duration-200 group-hover:translate-x-1">
+                <span>Baca Artikel</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </button>
+          </article>
+        )}
+
+        <div
+          data-testid="sas-articles-grid"
+          className="grid grid-cols-1 gap-px bg-[#001733] lg:col-span-5"
+        >
+          {sideArticles.map((article) => (
+            <article
+              key={article.id}
+              className="group relative min-h-[195px] overflow-hidden bg-[#001C3E] lg:min-h-0"
+            >
+              <ResilientImage
+                src={article.image}
+                alt={article.imageAlt}
+                width={800}
+                height={500}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                fallbackLabel={article.category}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#00142E]/94 via-[#00224A]/78 to-[#00224A]/45"
+              />
               <button
                 type="button"
-                onClick={(e) => openArticle(featuredArticle, e.currentTarget)}
-                aria-label={`Baca artikel unggulan: ${featuredArticle.title}`}
-                className="aspect-[16/10] w-full overflow-hidden bg-band text-left lg:aspect-auto lg:min-h-[300px] lg:flex-1"
+                onClick={(e) => openArticle(article, e.currentTarget)}
+                aria-label={`Baca artikel: ${article.title}`}
+                className="relative flex h-full w-full flex-col justify-end p-5 text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#F58220] sm:p-6"
               >
-                <ResilientImage
-                  src={featuredArticle.image}
-                  alt={featuredArticle.imageAlt}
-                  width={1200}
-                  height={750}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  fallbackLabel={featuredArticle.category}
-                />
-              </button>
-
-              <div className="flex flex-col justify-between p-6 sm:p-7">
-                <div>
-                  <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                    <span className="font-semibold text-primary">
-                      {featuredArticle.category}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <time dateTime={featuredArticle.isoDate}>{featuredArticle.date}</time>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      {featuredArticle.readTime}
-                    </span>
-                  </p>
-                  <h3 className="mt-2.5 font-display text-xl font-bold leading-snug tracking-tight text-heading transition-colors group-hover:text-primary sm:text-2xl">
-                    {featuredArticle.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">
-                    {featuredArticle.excerpt}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-4">
-                  <span className="text-xs font-medium text-muted">
-                    Oleh <strong className="font-semibold text-heading">{featuredArticle.author}</strong>
+                <p className="flex flex-wrap items-center gap-x-2 text-xs text-blue-100/85">
+                  <span className="font-bold text-[#8DC9FF]">
+                    {article.category}
                   </span>
-                  <button
-                    type="button"
-                    onClick={(e) => openArticle(featuredArticle, e.currentTarget)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
-                  >
-                    <span>Baca Artikel</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+                  <span aria-hidden="true">·</span>
+                  <time dateTime={article.isoDate}>{article.date}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{article.readTime}</span>
+                </p>
+                <h3 className="mt-1.5 line-clamp-2 font-display text-base font-extrabold leading-snug text-white sm:text-lg">
+                  {article.title}
+                </h3>
+                <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#FFAF66] transition-transform duration-200 group-hover:translate-x-1">
+                  <span>Baca Selengkapnya</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </button>
             </article>
-          )}
-
-          <div
-            data-testid="sas-articles-grid"
-            className="flex flex-col gap-4 sm:gap-5 lg:col-span-5"
-          >
-            {sideArticles.map((article) => (
-              <article
-                key={article.id}
-                className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-line bg-card transition-colors hover:border-primary/45 sm:flex-row"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => openArticle(article, e.currentTarget)}
-                  aria-label={`Baca artikel: ${article.title}`}
-                  className="aspect-[16/10] w-full shrink-0 overflow-hidden bg-band text-left sm:aspect-auto sm:w-36"
-                >
-                  <ResilientImage
-                    src={article.image}
-                    alt={article.imageAlt}
-                    width={640}
-                    height={640}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    fallbackLabel={article.category}
-                  />
-                </button>
-
-                <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                  <div>
-                    <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
-                      <span className="font-semibold text-primary">
-                        {article.category}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={article.isoDate}>{article.date}</time>
-                    </p>
-                    <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-heading transition-colors group-hover:text-primary sm:text-[15px]">
-                      {article.title}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
-                      {article.excerpt}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => openArticle(article, e.currentTarget)}
-                    className="mt-2.5 inline-flex w-fit items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary-hover"
-                  >
-                    <span>Baca</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
@@ -185,13 +168,13 @@ export function ArticlesSection() {
           aria-labelledby="article-modal-title"
           data-testid="article-reader-dialog"
           onClick={closeArticle}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#00122A]/75 p-4 backdrop-blur-sm sm:p-6"
         >
           <div
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-2xl"
           >
-            <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-band">
+            <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-[#001C3E]">
               <ResilientImage
                 src={activeArticle.image}
                 alt={activeArticle.imageAlt}
@@ -205,7 +188,7 @@ export function ArticlesSection() {
                 type="button"
                 onClick={closeArticle}
                 aria-label="Tutup artikel"
-                className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-slate-950/75 text-white transition-colors hover:bg-slate-950"
+                className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#001733]/80 text-white transition-colors hover:bg-[#001733]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -229,7 +212,7 @@ export function ArticlesSection() {
                 {activeArticle.title}
               </h3>
 
-              <p className="mt-1.5 text-xs font-medium text-accent">
+              <p className="mt-1.5 text-xs font-medium text-primary">
                 Oleh {activeArticle.author}
               </p>
 
@@ -243,7 +226,7 @@ export function ArticlesSection() {
                 <button
                   type="button"
                   onClick={closeArticle}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-primary-solid px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-solid-hover"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#F58220] px-6 py-2 text-sm font-bold text-[#001C3E] transition-colors hover:bg-[#E07010]"
                 >
                   Tutup Artikel
                 </button>

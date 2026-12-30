@@ -54,6 +54,19 @@ export function Footer({ onSelectAboutTab }: FooterProps) {
               </li>
               <li>
                 <a
+                  href="#profil-perusahaan"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    window.history.replaceState(null, '', '#profil-perusahaan');
+                    onSelectAboutTab('profil-perusahaan');
+                  }}
+                  className="transition-colors hover:text-[#8DC9FF]"
+                >
+                  Profil Perusahaan
+                </a>
+              </li>
+              <li>
+                <a
                   href="#visi-misi"
                   onClick={(event) => {
                     event.preventDefault();
@@ -67,15 +80,28 @@ export function Footer({ onSelectAboutTab }: FooterProps) {
               </li>
               <li>
                 <a
-                  href="#team-kami"
+                  href="#direksi"
                   onClick={(event) => {
                     event.preventDefault();
-                    window.history.replaceState(null, '', '#team-kami');
-                    onSelectAboutTab('team-kami');
+                    window.history.replaceState(null, '', '#direksi');
+                    onSelectAboutTab('direksi');
                   }}
                   className="transition-colors hover:text-[#8DC9FF]"
                 >
-                  Team Kami
+                  Direksi
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#faq"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    window.history.replaceState(null, '', '#faq');
+                    onSelectAboutTab('faq');
+                  }}
+                  className="transition-colors hover:text-[#8DC9FF]"
+                >
+                  FAQ
                 </a>
               </li>
             </ul>

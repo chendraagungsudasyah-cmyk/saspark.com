@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { handleFirestoreError, OperationType, saveDemoRequest } from '../firebase';
 import {
   buildWhatsAppUrl,
   DEMO_FIELD_LIMITS,
@@ -134,7 +133,7 @@ export function HeroQuickForm({
 
     setIsSubmitting(true);
     try {
-      await setDoc(doc(db, 'demo_requests', requestId), {
+      await saveDemoRequest(requestId, {
         fullName,
         company,
         contact,
@@ -143,7 +142,6 @@ export function HeroQuickForm({
         referenceCode,
         status: 'new',
         source: 'contact_form',
-        createdAt: serverTimestamp(),
       });
 
       const waMessage = [

@@ -16,7 +16,7 @@ export const MEDIA_ASSETS = {
   partnershipSkyline: '/src/assets/images/sas_partnership_skyline_immersive_1798619393141.jpg',
 };
 
-export type AboutSubSection = 'visi-misi' | 'team-kami';
+export type AboutSubSection = 'profil-perusahaan' | 'visi-misi' | 'direksi' | 'faq';
 
 export interface TeamCardItem {
   id: string;

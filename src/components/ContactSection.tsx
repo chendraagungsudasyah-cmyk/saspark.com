@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { CONTACT_INFO, MEDIA_ASSETS } from '../data/companyData';
 import { ResilientImage } from './ResilientImage';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { handleFirestoreError, OperationType, saveDemoRequest } from '../firebase';
 import {
   buildWhatsAppUrl,
   DEMO_FIELD_LIMITS,
@@ -98,7 +97,7 @@ export function ContactSection({ presetLead }: ContactSectionProps) {
 
     setIsSubmitting(true);
     try {
-      await setDoc(doc(db, 'demo_requests', requestId), {
+      await saveDemoRequest(requestId, {
         fullName: cleanName,
         company: cleanCompany,
         contact: cleanContact,
@@ -107,7 +106,6 @@ export function ContactSection({ presetLead }: ContactSectionProps) {
         referenceCode,
         status: 'new',
         source: leadSource,
-        createdAt: serverTimestamp(),
       });
 
       setSubmitted({ referenceCode, waUrl, company: cleanCompany });

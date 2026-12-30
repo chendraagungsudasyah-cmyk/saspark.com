@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
+  Building2,
   ChevronLeft,
   ChevronRight,
   Compass,
+  HelpCircle,
   Play,
   Target,
   Users,
 } from 'lucide-react';
 import {
+  ACHIEVEMENT_STATS,
+  CONTACT_INFO,
   MEDIA_ASSETS,
+  NOTE_STATEMENT,
   TEAM_CARDS,
   type AboutSubSection,
 } from '../data/companyData';
+import { FaqSection } from './FaqSection';
 import { ResilientImage } from './ResilientImage';
 
 interface AboutSectionProps {
@@ -22,8 +28,10 @@ interface AboutSectionProps {
 }
 
 const ABOUT_TABS: { id: AboutSubSection; label: string }[] = [
+  { id: 'profil-perusahaan', label: 'Profil Perusahaan' },
   { id: 'visi-misi', label: 'Visi & Misi' },
-  { id: 'team-kami', label: 'Team Kami' },
+  { id: 'direksi', label: 'Direksi' },
+  { id: 'faq', label: 'FAQ' },
 ];
 
 export function AboutSection({
@@ -66,7 +74,7 @@ export function AboutSection({
   }, []);
 
   useEffect(() => {
-    if (activeTab !== 'team-kami') return;
+    if (activeTab !== 'direksi') return;
     updateScrollState();
     window.addEventListener('resize', updateScrollState);
     return () => window.removeEventListener('resize', updateScrollState);
@@ -126,40 +134,48 @@ export function AboutSection({
           {/* Narrative & Tabs Tile (7 cols) */}
           <div className="flex flex-col justify-between rounded-3xl border border-line bg-card p-6 sm:p-8 lg:col-span-7 lg:p-10">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs font-semibold text-primary">Tentang Kami</p>
-                <div
-                  role="tablist"
-                  aria-label="Sub menu Tentang Kami"
-                  className="inline-flex items-center gap-1 rounded-xl border border-line bg-band p-1"
-                >
-                  {ABOUT_TABS.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        id={`tab-${tab.id}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-controls={`panel-${tab.id}`}
-                        onClick={() => onTabChange(tab.id)}
-                        className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                          isActive
-                            ? 'bg-primary-solid text-white shadow-xs'
-                            : 'text-default hover:text-primary'
-                        }`}
-                      >
-                        {tab.id === 'visi-misi' ? (
-                          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <p className="text-xs font-semibold text-primary">Tentang Kami</p>
+              <div
+                role="tablist"
+                aria-label="Sub menu Tentang Kami"
+                className="mt-3 grid w-full grid-cols-2 gap-1 rounded-xl border border-line bg-band p-1 sm:inline-flex sm:w-auto sm:items-center"
+              >
+                {ABOUT_TABS.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      id={`tab-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls={`panel-${tab.id}`}
+                      onClick={() => {
+                        window.history.replaceState(null, '', `#${tab.id}`);
+                        onTabChange(tab.id);
+                      }}
+                      className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:min-h-[38px] sm:justify-start sm:px-4 sm:text-sm ${
+                        isActive
+                          ? 'bg-primary-solid text-white shadow-xs'
+                          : 'text-default hover:text-primary'
+                      }`}
+                    >
+                      {tab.id === 'profil-perusahaan' && (
+                        <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      {tab.id === 'visi-misi' && (
+                        <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      {tab.id === 'direksi' && (
+                        <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      {tab.id === 'faq' && (
+                        <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <h2 className="mt-5 text-balance font-display text-[clamp(1.75rem,3.2vw,2.55rem)] font-bold leading-[1.12] tracking-tight text-heading">
@@ -173,60 +189,111 @@ export function AboutSection({
               </p>
             </div>
 
-            {/* Visi & Misi Content inside tile (clean hairline dividers, SEO crawlable) */}
+            {/* Profil Perusahaan Panel */}
+            <div
+              id="panel-profil-perusahaan"
+              role="tabpanel"
+              aria-labelledby="tab-profil-perusahaan"
+              hidden={activeTab !== 'profil-perusahaan'}
+              className="mt-7 border-t border-line pt-6"
+            >
+              <div id="profil-perusahaan" className="scroll-mt-24">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:gap-x-8">
+                  {ACHIEVEMENT_STATS.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="border-t border-line/70 pt-3 first:border-t-0 first:pt-0 [&:nth-child(2)]:border-t-0 [&:nth-child(2)]:pt-0"
+                    >
+                      <dt className="text-xs font-medium text-muted">{stat.label}</dt>
+                      <dd className="mt-1 font-display text-xl font-extrabold text-primary tabular-nums sm:text-2xl">
+                        {stat.value}
+                      </dd>
+                      <p className="mt-0.5 text-xs text-muted">{stat.detail}</p>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-5 border-t border-line/70 pt-4 text-xs leading-relaxed text-muted">
+                  Kantor pusat: {CONTACT_INFO.address} · {CONTACT_INFO.hours}
+                </p>
+              </div>
+            </div>
+
+            {/* Visi & Misi Panel */}
             <div
               id="panel-visi-misi"
               role="tabpanel"
               aria-labelledby="tab-visi-misi"
               hidden={activeTab !== 'visi-misi'}
-              className="mt-8 border-t border-line pt-6"
+              className="mt-7 border-t border-line pt-6"
             >
-              <div
-                id="visi-misi"
-                className="scroll-mt-24 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8"
-              >
-                <div className="flex items-start gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Compass className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-sm font-bold text-heading sm:text-base">
-                      Visi
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                      Menjadi pemimpin solusi mobilitas dan manajemen parkir digital paling
-                      tepercaya melalui inovasi aplikasi yang aman, efisien, dan
-                      berkelanjutan.
-                    </p>
+              <div id="visi-misi" className="scroll-mt-24">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Compass className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-heading sm:text-base">
+                        Visi
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                        Menjadi pemimpin solusi mobilitas dan manajemen parkir digital paling
+                        tepercaya melalui inovasi aplikasi yang aman, efisien, dan
+                        berkelanjutan.
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Target className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-sm font-bold text-heading sm:text-base">
-                      Misi
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                      Menghadirkan sistem parkir tanpa celah kebocoran, mempercepat layanan
-                      nontunai, serta menyediakan pemantauan dan laporan keuangan real-time
-                      bagi setiap mitra.
-                    </p>
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Target className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-heading sm:text-base">
+                        Misi
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                        Menghadirkan sistem parkir tanpa celah kebocoran, mempercepat layanan
+                        nontunai, serta menyediakan pemantauan dan laporan keuangan real-time
+                        bagi setiap mitra.
+                      </p>
+                    </div>
                   </div>
                 </div>
+                <p className="mt-5 border-t border-line/70 pt-4 text-xs leading-relaxed text-muted sm:text-sm">
+                  <strong className="font-semibold text-heading">{NOTE_STATEMENT.label}</strong>{' '}
+                  {NOTE_STATEMENT.text}
+                </p>
               </div>
             </div>
 
-            {activeTab !== 'visi-misi' && (
-              <div className="mt-8 flex items-center justify-between gap-4 border-t border-line pt-5 text-xs text-muted sm:text-sm">
-                <span>Menampilkan jajaran Direksi, Komisaris, Team Jakarta &amp; Team Surabaya di bawah.</span>
+            {activeTab === 'direksi' && (
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5 text-xs text-muted sm:text-sm">
+                <span>
+                  Menampilkan jajaran Direksi, Komisaris, Team Jakarta &amp; Team Surabaya di
+                  bawah.
+                </span>
                 <a
-                  href="#team-kami"
-                  className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
+                  href="#direksi"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
                 >
                   Lihat Kartu
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+
+            {activeTab === 'faq' && (
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5 text-xs text-muted sm:text-sm">
+                <span>
+                  Jawaban ringkas seputar pembayaran cashless, keamanan ANPR, instalasi, dan
+                  dukungan teknis 24/7.
+                </span>
+                <a
+                  href="#faq"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
+                >
+                  Lihat FAQ
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -325,19 +392,19 @@ export function AboutSection({
           </div>
         </div>
 
-        {/* Team Kami 4-Card Swipeable Bento Carousel (stays in DOM for SEO crawlability) */}
+        {/* Direksi & Tim 4-Card Swipeable Bento Carousel (stays in DOM for SEO crawlability) */}
         <div
-          id="panel-team-kami"
+          id="panel-direksi"
           role="tabpanel"
-          aria-labelledby="tab-team-kami"
-          hidden={activeTab !== 'team-kami'}
+          aria-labelledby="tab-direksi"
+          hidden={activeTab !== 'direksi'}
           className="mt-5 rounded-3xl border border-line bg-card p-6 sm:p-8"
         >
-          <div id="team-kami" className="scroll-mt-24">
+          <div id="direksi" className="scroll-mt-24">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="font-display text-xl font-bold text-heading">
-                  Struktur Pimpinan &amp; Tim Operasional
+                  Direksi &amp; Jajaran Pimpinan
                 </h3>
                 <p className="mt-1 text-xs text-muted sm:text-sm">
                   Geser kartu ke kanan atau kiri untuk melihat Direksi, Komisaris, Team Jakarta &amp; Team Surabaya.
@@ -447,6 +514,17 @@ export function AboutSection({
               })}
             </div>
           </div>
+        </div>
+
+        {/* FAQ Panel inside Tentang Kami (stays in DOM for SEO crawlability) */}
+        <div
+          id="panel-faq"
+          role="tabpanel"
+          aria-labelledby="tab-faq"
+          hidden={activeTab !== 'faq'}
+          className="mt-5"
+        >
+          <FaqSection embedded />
         </div>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { ArticlesSection } from './components/ArticlesSection';
 import { BackToTop } from './components/BackToTop';
 import { PortfolioAndQuoteSection } from './components/ClientsAndTestimonials';
 import { ContactSection, type PresetLead } from './components/ContactSection';
@@ -20,18 +21,25 @@ export default function App() {
   const [presetLead, setPresetLead] = useState<PresetLead | null>(null);
   const [selectedHeroProperty, setSelectedHeroProperty] = useState<string>('');
   const [activeAboutTab, setActiveAboutTab] = useState<AboutSubSection>(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#team-kami') {
-      return 'team-kami';
-    }
-    return 'visi-misi';
+    if (typeof window === 'undefined') return 'profil-perusahaan';
+    const hash = window.location.hash;
+    if (hash === '#visi-misi') return 'visi-misi';
+    if (hash === '#direksi' || hash === '#team-kami') return 'direksi';
+    if (hash === '#faq') return 'faq';
+    return 'profil-perusahaan';
   });
 
   useEffect(() => {
     const syncFromHash = () => {
-      if (window.location.hash === '#team-kami') {
-        setActiveAboutTab('team-kami');
-      } else if (window.location.hash === '#visi-misi') {
+      const hash = window.location.hash;
+      if (hash === '#profil-perusahaan') {
+        setActiveAboutTab('profil-perusahaan');
+      } else if (hash === '#visi-misi') {
         setActiveAboutTab('visi-misi');
+      } else if (hash === '#direksi' || hash === '#team-kami') {
+        setActiveAboutTab('direksi');
+      } else if (hash === '#faq') {
+        setActiveAboutTab('faq');
       }
     };
     window.addEventListener('hashchange', syncFromHash);
@@ -41,10 +49,15 @@ export default function App() {
   const handleSelectAboutTab = (tab: AboutSubSection, scrollToSection = false) => {
     setActiveAboutTab(tab);
     if (scrollToSection) {
-      const target = document.getElementById('tentang');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      window.requestAnimationFrame(() => {
+        const targetId =
+          tab === 'direksi' ? 'direksi' : tab === 'faq' ? 'faq' : 'tentang';
+        const target =
+          document.getElementById(targetId) ?? document.getElementById('tentang');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
     }
   };
 
@@ -96,19 +109,20 @@ export default function App() {
         onScheduleDemo={() => handleNavigateContact(undefined, 'form-hero')}
       />
       <main id="konten-utama" tabIndex={-1} className="focus:outline-none">
-        {/* 1. Hero & Lead Form */}
+        {/* 1. Beranda (Hero & Lead Form + Trust Strip) */}
         <HeroSection selectedProperty={selectedHeroProperty} />
-
-        {/* Immediate Trust Strip */}
         <TrustLogoStrip />
 
-        {/* 2. Target Properti */}
+        {/* 2. Tentang Kami (Visi & Misi + 4 Swipeable Team Cards) */}
+        <AboutSection
+          activeTab={activeAboutTab}
+          onTabChange={(tab) => handleSelectAboutTab(tab, false)}
+          onWatchShowcase={() => handleNavigateContact(undefined, 'estimasi-roi')}
+        />
+
+        {/* 3. Layanan (Target Properti, Teknologi, Skema Kerja Sama & Kalkulator ROI) */}
         <PropertySegmentsSection onSelectProperty={handleSelectPropertySegment} />
-
-        {/* 3. Teknologi & Fitur Unggulan */}
         <TechnologyFeaturesSection />
-
-        {/* 4. Skema Kerja Sama & Horizontal 4-Step Flow */}
         <PartnershipSchemesSection
           onSelectScheme={(schemeName) =>
             handleNavigateContact(
@@ -117,8 +131,9 @@ export default function App() {
             )
           }
         />
+        <RoiCalculatorSection onApplyToDemo={handleApplyRoiToDemo} />
 
-        {/* 5. Social Proof, Portofolio & Testimoni */}
+        {/* 4. Portofolio & Testimoni */}
         <PortfolioAndQuoteSection
           onRequestCaseStudy={(projectTitle) =>
             handleNavigateContact(
@@ -128,17 +143,10 @@ export default function App() {
           }
         />
 
-        {/* ROI Estimator (supporting conversion tool) */}
-        <RoiCalculatorSection onApplyToDemo={handleApplyRoiToDemo} />
+        {/* 5. Artikel */}
+        <ArticlesSection />
 
-        {/* Tentang Kami (Visi & Misi + 4 Swipeable Team Cards preserved) */}
-        <AboutSection
-          activeTab={activeAboutTab}
-          onTabChange={(tab) => handleSelectAboutTab(tab, false)}
-          onWatchShowcase={() => handleNavigateContact(undefined, 'estimasi-roi')}
-        />
-
-        {/* 6. Deep Navy Closing CTA Banner & WhatsApp Form */}
+        {/* 6. Kontak */}
         <ContactSection presetLead={presetLead} />
       </main>
       <Footer onSelectAboutTab={(tab) => handleSelectAboutTab(tab, true)} />
