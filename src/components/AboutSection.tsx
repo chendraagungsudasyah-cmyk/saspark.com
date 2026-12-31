@@ -1,531 +1,473 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
-  ArrowUpRight,
-  Building2,
+  ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
-  HelpCircle,
-  Play,
   Target,
-  Users,
 } from 'lucide-react';
 import {
   ACHIEVEMENT_STATS,
   CONTACT_INFO,
+  CORE_VALUES,
+  FAQ_ITEMS,
   MEDIA_ASSETS,
   NOTE_STATEMENT,
   TEAM_CARDS,
-  type AboutSubSection,
 } from '../data/companyData';
-import { FaqSection } from './FaqSection';
 import { ResilientImage } from './ResilientImage';
 
 interface AboutSectionProps {
-  activeTab: AboutSubSection;
-  onTabChange: (tab: AboutSubSection) => void;
   onWatchShowcase?: () => void;
 }
 
-const ABOUT_TABS: { id: AboutSubSection; label: string }[] = [
-  { id: 'profil-perusahaan', label: 'Profil Perusahaan' },
-  { id: 'visi-misi', label: 'Visi & Misi' },
-  { id: 'direksi', label: 'Direksi' },
-  { id: 'faq', label: 'FAQ' },
-];
+interface ImmersiveSplitCardProps {
+  id: string;
+  imageSide: 'left' | 'right';
+  image: string;
+  imageAlt: string;
+  imagePosition?: string;
+  imageFallback: string;
+  imageCaptionLabel: string;
+  imageCaptionTitle: string;
+  softEdge?: boolean;
+  fullBleed?: boolean;
+  children: ReactNode;
+}
 
-export function AboutSection({
-  activeTab,
-  onTabChange,
-  onWatchShowcase,
-}: AboutSectionProps) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const dragStateRef = useRef<{
-    isDragging: boolean;
-    startX: number;
-    scrollLeft: number;
-  }>({ isDragging: false, startX: 0, scrollLeft: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [activeCardIndex, setActiveCardIndex] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+function ImmersiveSplitCard({
+  id,
+  imageSide,
+  image,
+  imageAlt,
+  imagePosition = 'object-center',
+  imageFallback,
+  imageCaptionLabel,
+  imageCaptionTitle,
+  softEdge = false,
+  fullBleed = false,
+  children,
+}: ImmersiveSplitCardProps) {
+  const isImageLeft = imageSide === 'left';
 
-  const updateScrollState = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
+  const articleClasses = fullBleed
+    ? 'group w-full scroll-mt-24 overflow-hidden border-b border-line bg-card text-default first:border-t'
+    : 'group scroll-mt-24 overflow-hidden rounded-3xl border border-line bg-card text-default shadow-[0_18px_45px_-26px_rgba(0,42,92,0.16)] dark:shadow-[0_22px_50px_-26px_rgba(0,12,28,0.6)]';
 
-    const { scrollLeft, scrollWidth, clientWidth } = track;
-    setCanScrollLeft(scrollLeft > 8);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
+  const imageMinHeight = fullBleed
+    ? 'lg:min-h-[540px] xl:min-h-[580px]'
+    : 'lg:min-h-[470px]';
 
-    const cards = Array.from(track.children) as HTMLElement[];
-    if (cards.length === 0) return;
+  const textContainerClasses = fullBleed
+    ? isImageLeft
+      ? 'lg:order-2 lg:mr-auto lg:w-full lg:max-w-[640px] lg:py-16 lg:pl-12 lg:pr-8 xl:py-20 xl:pl-16'
+      : 'lg:order-1 lg:ml-auto lg:w-full lg:max-w-[640px] lg:py-16 lg:pl-8 lg:pr-12 xl:py-20 xl:pr-16'
+    : isImageLeft
+      ? 'lg:order-2 lg:px-11 lg:py-12 xl:px-14'
+      : 'lg:order-1 lg:px-11 lg:py-12 xl:px-14';
 
-    let nearestIndex = 0;
-    let minDistance = Number.POSITIVE_INFINITY;
-    cards.forEach((card, index) => {
-      const distance = Math.abs(card.offsetLeft - scrollLeft);
-      if (distance < minDistance) {
-        minDistance = distance;
-        nearestIndex = index;
-      }
-    });
-    setActiveCardIndex(nearestIndex);
-  }, []);
+  return (
+    <article
+      id={id}
+      data-testid={`about-card-${id}`}
+      className={articleClasses}
+    >
+      <div className="grid grid-cols-1 items-stretch lg:grid-cols-2">
+        {/* 50% Gradient Image Column */}
+        <div
+          className={`relative order-1 aspect-[16/10] w-full overflow-hidden bg-band sm:aspect-[16/9] lg:aspect-auto ${imageMinHeight} ${
+            isImageLeft ? 'lg:order-1' : 'lg:order-2'
+          }`}
+        >
+          <ResilientImage
+            src={image}
+            alt={imageAlt}
+            width={fullBleed ? 1600 : 1200}
+            height={fullBleed ? 1100 : 900}
+            className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${imagePosition}`}
+            fallbackLabel={imageFallback}
+          />
 
-  useEffect(() => {
-    if (activeTab !== 'direksi') return;
-    updateScrollState();
-    window.addEventListener('resize', updateScrollState);
-    return () => window.removeEventListener('resize', updateScrollState);
-  }, [activeTab, updateScrollState]);
+          {/* Bottom caption scrim sits UNDER the directional fade so the text seam stays pure light */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-[#00142E]/78 via-[#001C3E]/30 to-transparent lg:block"
+          />
 
-  const scrollToCard = (index: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const bounded = Math.max(0, Math.min(index, TEAM_CARDS.length - 1));
-    const card = track.children[bounded] as HTMLElement | undefined;
-    if (!card) return;
-    track.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
-  };
+          {/* Mobile bottom-to-top fade directly into card surface */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white via-white/40 via-28% to-transparent dark:from-[#042D58] dark:via-[#042D58]/40 lg:hidden"
+          />
 
-  const handleStep = (direction: -1 | 1) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const firstCard = track.children[0] as HTMLElement | undefined;
-    const stepDistance = firstCard ? firstCard.offsetWidth + 20 : track.clientWidth * 0.6;
-    track.scrollBy({ left: direction * stepDistance, behavior: 'smooth' });
-  };
+          {/* Desktop directional seam gradient fading smoothly from photo into bright card surface */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 hidden lg:block ${
+              isImageLeft
+                ? softEdge
+                  ? 'bg-gradient-to-l from-white via-white/55 via-22% to-transparent dark:from-[#042D58] dark:via-[#042D58]/55'
+                  : 'bg-gradient-to-l from-white via-white/75 via-30% to-transparent dark:from-[#042D58] dark:via-[#042D58]/75'
+                : softEdge
+                  ? 'bg-gradient-to-r from-white via-white/55 via-22% to-transparent dark:from-[#042D58] dark:via-[#042D58]/55'
+                  : 'bg-gradient-to-r from-white via-white/75 via-30% to-transparent dark:from-[#042D58] dark:via-[#042D58]/75'
+            }`}
+          />
 
-  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
-    const track = trackRef.current;
-    if (!track) return;
-    dragStateRef.current = {
-      isDragging: true,
-      startX: event.pageX - track.offsetLeft,
-      scrollLeft: track.scrollLeft,
-    };
-    setIsDragging(true);
-  };
+          <div
+            className={`pointer-events-none absolute inset-x-0 bottom-0 hidden lg:block ${
+              fullBleed ? 'p-7 xl:p-9' : 'p-6'
+            } ${isImageLeft ? 'text-left' : 'text-right'}`}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#DCEEFF] drop-shadow-xs">
+              {imageCaptionLabel}
+            </p>
+            <p className="mt-0.5 font-display text-sm font-bold leading-snug text-white drop-shadow-sm sm:text-base">
+              {imageCaptionTitle}
+            </p>
+          </div>
+        </div>
 
-  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    const track = trackRef.current;
-    if (!track || !dragStateRef.current.isDragging) return;
-    event.preventDefault();
-    const x = event.pageX - track.offsetLeft;
-    const delta = x - dragStateRef.current.startX;
-    track.scrollLeft = dragStateRef.current.scrollLeft - delta;
-  };
+        {/* 50% Text Column */}
+        <div
+          className={`relative z-10 order-2 flex flex-col justify-center bg-card px-5 pb-10 pt-4 sm:px-8 sm:pb-12 sm:pt-5 ${textContainerClasses}`}
+        >
+          {children}
+        </div>
+      </div>
+    </article>
+  );
+}
 
-  const stopDragging = () => {
-    if (!dragStateRef.current.isDragging) return;
-    dragStateRef.current.isDragging = false;
-    setIsDragging(false);
+export function AboutSection({ onWatchShowcase }: AboutSectionProps) {
+  const [activeTeamIndex, setActiveTeamIndex] = useState(0);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+
+  const activeTeam = TEAM_CARDS[activeTeamIndex] ?? TEAM_CARDS[0];
+
+  const stepTeam = (direction: -1 | 1) => {
+    setActiveTeamIndex((prev) => (prev + direction + TEAM_CARDS.length) % TEAM_CARDS.length);
   };
 
   return (
     <section
       id="tentang"
-      className="bg-band scroll-mt-20 py-10 sm:py-14"
+      aria-label="Tentang PT Sejahtera Aman Sejati"
+      className="bg-band scroll-mt-20 py-14 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* About Bento Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-          {/* Narrative & Tabs Tile (7 cols) */}
-          <div className="flex flex-col justify-between rounded-3xl border border-line bg-card p-6 sm:p-8 lg:col-span-7 lg:p-10">
-            <div>
-              <p className="text-xs font-semibold text-primary">Tentang Kami</p>
-              <div
-                role="tablist"
-                aria-label="Sub menu Tentang Kami"
-                className="mt-3 grid w-full grid-cols-2 gap-1 rounded-xl border border-line bg-band p-1 sm:inline-flex sm:w-auto sm:items-center"
-              >
-                {ABOUT_TABS.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      id={`tab-${tab.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-controls={`panel-${tab.id}`}
-                      onClick={() => {
-                        window.history.replaceState(null, '', `#${tab.id}`);
-                        onTabChange(tab.id);
-                      }}
-                      className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:min-h-[38px] sm:justify-start sm:px-4 sm:text-sm ${
-                        isActive
-                          ? 'bg-primary-solid text-white shadow-xs'
-                          : 'text-default hover:text-primary'
-                      }`}
-                    >
-                      {tab.id === 'profil-perusahaan' && (
-                        <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                      {tab.id === 'visi-misi' && (
-                        <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                      {tab.id === 'direksi' && (
-                        <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                      {tab.id === 'faq' && (
-                        <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
+        {/* Section Header */}
+        <header className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">
+            Tentang Kami
+          </p>
+          <h2 className="mt-2 text-balance font-display text-[clamp(1.85rem,3.3vw,2.75rem)] font-bold leading-[1.15] tracking-tight text-heading">
+            Mengenal PT Sejahtera Aman Sejati
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">
+            Seluruh profil perusahaan, visi &amp; misi, nilai utama, jajaran pimpinan,
+            hingga pertanyaan umum dikemas ringkas dalam tampilan interaktif.
+          </p>
+        </header>
+      </div>
+
+      {/* 01–04: Seamless Full-Page Edge-to-Edge 50% / 50% Split Bands */}
+      <div className="mt-10 sm:mt-12">
+        {/* 01. Profil Perusahaan (Text Left | Gradient Image Right) */}
+        <ImmersiveSplitCard
+          id="profil-perusahaan"
+          imageSide="right"
+          fullBleed
+          image={MEDIA_ASSETS.portfolioTower}
+          imageAlt="Kompleks gedung perkantoran dan pusat perbelanjaan dengan manajemen parkir pintar"
+          imageFallback="Profil PT Sejahtera Aman Sejati"
+          imageCaptionLabel="Infrastruktur Terpadu"
+          imageCaptionTitle="Perkantoran · Mal · Rumah Sakit · Bandara"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            01 · Profil Perusahaan
+          </p>
+          <h3 className="mt-2.5 text-balance font-display text-[clamp(1.65rem,2.9vw,2.45rem)] font-bold leading-[1.16] tracking-tight text-heading">
+            Solusi Parkir Digital untuk Properti Anda
+          </h3>
+          <p className="mt-4 text-sm leading-relaxed text-muted sm:text-[15.5px]">
+            PT Sejahtera Aman Sejati menghadirkan sistem manajemen dan teknologi
+            aplikasi parkir modern untuk menciptakan arus kendaraan yang tertib,
+            pembayaran nontunai cepat, serta transparansi laporan keuangan di
+            seluruh kota besar Indonesia.
+          </p>
+
+          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:gap-x-10">
+            {ACHIEVEMENT_STATS.map((stat) => (
+              <div key={stat.label}>
+                <dt className="text-xs font-medium text-muted">{stat.label}</dt>
+                <dd className="mt-1 font-display text-2xl font-extrabold text-primary tabular-nums sm:text-[1.7rem]">
+                  {stat.value}
+                </dd>
+                <p className="mt-0.5 text-xs text-muted">{stat.detail}</p>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-7 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+            Kantor pusat: {CONTACT_INFO.address} · {CONTACT_INFO.hours}
+          </p>
+        </ImmersiveSplitCard>
+
+        {/* 02. Visi & Misi (Gradient Image Left | Text Right) */}
+        <ImmersiveSplitCard
+          id="visi-misi"
+          imageSide="left"
+          fullBleed
+          image={MEDIA_ASSETS.dashboardOps}
+          imageAlt="Ruang kendali operasional sistem parkir digital PT Sejahtera Aman Sejati"
+          imageFallback="Ruang Kendali Operasional"
+          imageCaptionLabel="Command Center · 24/7"
+          imageCaptionTitle="Monitoring Okupansi & Audit Transaksi Terpusat"
+        >
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              02 · Visi &amp; Misi
+            </p>
+            <h3 className="mt-2.5 text-balance font-display text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold leading-[1.18] tracking-tight text-heading">
+              Arah Strategis &amp; Komitmen Layanan
+            </h3>
+
+            <div className="mt-6 space-y-5 border-t border-line pt-6">
+              <div className="flex items-start gap-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Compass className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h4 className="font-display text-base font-bold text-heading">Visi</h4>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                    Menjadi pemimpin solusi mobilitas dan manajemen parkir digital paling
+                    tepercaya melalui inovasi aplikasi yang aman, efisien, dan
+                    berkelanjutan.
+                  </p>
+                </div>
               </div>
 
-              <h2 className="mt-5 text-balance font-display text-[clamp(1.75rem,3.2vw,2.55rem)] font-bold leading-[1.12] tracking-tight text-heading">
-                Solusi Parkir Digital untuk Properti Anda
-              </h2>
-              <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">
-                PT Sejahtera Aman Sejati menghadirkan sistem manajemen dan teknologi
-                aplikasi parkir modern untuk menciptakan arus kendaraan yang tertib,
-                pembayaran nontunai yang cepat, serta transparansi laporan keuangan bagi
-                perkantoran, mal, rumah sakit, dan kawasan komersial di Indonesia.
-              </p>
-            </div>
-
-            {/* Profil Perusahaan Panel */}
-            <div
-              id="panel-profil-perusahaan"
-              role="tabpanel"
-              aria-labelledby="tab-profil-perusahaan"
-              hidden={activeTab !== 'profil-perusahaan'}
-              className="mt-7 border-t border-line pt-6"
-            >
-              <div id="profil-perusahaan" className="scroll-mt-24">
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:gap-x-8">
-                  {ACHIEVEMENT_STATS.map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="border-t border-line/70 pt-3 first:border-t-0 first:pt-0 [&:nth-child(2)]:border-t-0 [&:nth-child(2)]:pt-0"
-                    >
-                      <dt className="text-xs font-medium text-muted">{stat.label}</dt>
-                      <dd className="mt-1 font-display text-xl font-extrabold text-primary tabular-nums sm:text-2xl">
-                        {stat.value}
-                      </dd>
-                      <p className="mt-0.5 text-xs text-muted">{stat.detail}</p>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-5 border-t border-line/70 pt-4 text-xs leading-relaxed text-muted">
-                  Kantor pusat: {CONTACT_INFO.address} · {CONTACT_INFO.hours}
-                </p>
-              </div>
-            </div>
-
-            {/* Visi & Misi Panel */}
-            <div
-              id="panel-visi-misi"
-              role="tabpanel"
-              aria-labelledby="tab-visi-misi"
-              hidden={activeTab !== 'visi-misi'}
-              className="mt-7 border-t border-line pt-6"
-            >
-              <div id="visi-misi" className="scroll-mt-24">
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Compass className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-sm font-bold text-heading sm:text-base">
-                        Visi
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                        Menjadi pemimpin solusi mobilitas dan manajemen parkir digital paling
-                        tepercaya melalui inovasi aplikasi yang aman, efisien, dan
-                        berkelanjutan.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Target className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-sm font-bold text-heading sm:text-base">
-                        Misi
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                        Menghadirkan sistem parkir tanpa celah kebocoran, mempercepat layanan
-                        nontunai, serta menyediakan pemantauan dan laporan keuangan real-time
-                        bagi setiap mitra.
-                      </p>
-                    </div>
+              <div className="border-t border-line pt-5">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F58220]/15 text-[#C95E00] dark:bg-[#F58220]/20 dark:text-[#FFAF66]">
+                    <Target className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="font-display text-base font-bold text-heading">Misi</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
+                      Menghadirkan sistem parkir tanpa celah kebocoran, mempercepat layanan
+                      nontunai, serta menyediakan pemantauan dan laporan keuangan real-time
+                      bagi setiap mitra.
+                    </p>
                   </div>
                 </div>
-                <p className="mt-5 border-t border-line/70 pt-4 text-xs leading-relaxed text-muted sm:text-sm">
-                  <strong className="font-semibold text-heading">{NOTE_STATEMENT.label}</strong>{' '}
-                  {NOTE_STATEMENT.text}
-                </p>
               </div>
             </div>
 
-            {activeTab === 'direksi' && (
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5 text-xs text-muted sm:text-sm">
-                <span>
-                  Menampilkan jajaran Direksi, Komisaris, Team Jakarta &amp; Team Surabaya di
-                  bawah.
-                </span>
-                <a
-                  href="#direksi"
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
-                >
-                  Lihat Kartu
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            )}
-
-            {activeTab === 'faq' && (
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5 text-xs text-muted sm:text-sm">
-                <span>
-                  Jawaban ringkas seputar pembayaran cashless, keamanan ANPR, instalasi, dan
-                  dukungan teknis 24/7.
-                </span>
-                <a
-                  href="#faq"
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
-                >
-                  Lihat FAQ
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Operations Command Photo Bento Tile (5 cols) */}
-          <div className="group relative min-h-[300px] overflow-hidden rounded-3xl border border-line bg-slate-900 lg:col-span-5">
-            <ResilientImage
-              src={MEDIA_ASSETS.dashboardOps}
-              alt="Ruang kendali operasional sistem parkir digital PT Sejahtera Aman Sejati"
-              width={960}
-              height={1200}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              fallbackLabel="Ruang Kendali Operasional"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#001733]/92 via-[#00224A]/30 to-transparent"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
-              <p className="text-xs font-medium text-[#8DC9FF]">Command Center · 24/7</p>
-              <p className="mt-1 font-display text-lg font-bold leading-snug text-white">
-                Monitoring Okupansi &amp; Audit Transaksi Terpusat
-              </p>
-            </div>
-          </div>
-
-          {/* Interactive Dark Showcase Tile (5 cols) */}
-          <button
-            type="button"
-            onClick={onWatchShowcase}
-            aria-label="Lihat simulasi ROI dan demo sistem parkir"
-            className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl border border-[#134478]/70 bg-[#001C3E] p-6 text-left text-white sm:p-8 lg:col-span-5"
-          >
-            <ResilientImage
-              src={MEDIA_ASSETS.mobileAppDashboard}
-              alt=""
-              width={1024}
-              height={768}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              fallbackLabel="Sekilas Sistem Kami"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#001733]/90 via-[#002D62]/75 to-[#00529C]/65"
-            />
-            <div className="relative flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-medium text-[#8DC9FF]">Sekilas Sistem Kami</p>
-                <h3 className="mt-2 font-display text-xl font-bold leading-snug text-white sm:text-2xl">
-                  Teknologi Parkir untuk Properti Modern
-                </h3>
-              </div>
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F58220] text-[#001C3E] transition-transform duration-200 group-hover:scale-110">
-                <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="relative mt-6 text-xs leading-relaxed text-blue-100/90 sm:text-sm">
-              Uji simulasi potensi pemulihan pendapatan dan penghematan waktu gerbang
-              sesuai kapasitas slot gedung Anda.
+            <p className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted sm:text-[13px]">
+              <strong className="font-semibold text-heading">{NOTE_STATEMENT.label}</strong>{' '}
+              {NOTE_STATEMENT.text}
             </p>
-          </button>
+          </ImmersiveSplitCard>
 
-          {/* Wide Architectural Property Photo Bento Tile (7 cols) */}
-          <div className="group relative min-h-[260px] overflow-hidden rounded-3xl border border-line bg-[#001C3E] lg:col-span-7">
-            <ResilientImage
-              src={MEDIA_ASSETS.portfolioTower}
-              alt="Kompleks gedung perkantoran dan pusat perbelanjaan dengan manajemen parkir pintar"
-              width={1280}
-              height={760}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              fallbackLabel="Portofolio Gedung SAS"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#001733]/92 via-[#00224A]/30 to-transparent"
-            />
-            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-6 sm:p-7">
-              <div>
-                <p className="text-xs font-medium text-[#8DC9FF]">
-                  Perkantoran · Mal · Apartemen · Rumah Sakit
-                </p>
-                <p className="mt-1 font-display text-lg font-bold leading-snug text-white sm:text-xl">
-                  Integrasi Multi-Sektor yang Fleksibel &amp; Andal
-                </p>
-              </div>
-              <a
-                href="#portofolio"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-[#001733]/45 text-white transition-colors hover:bg-white hover:text-[#001C3E]"
-                aria-label="Lihat portofolio kami"
-              >
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
+          {/* 03. Core Values (Text Left | Gradient Image Right) */}
+          <ImmersiveSplitCard
+            id="core-values"
+            imageSide="right"
+            fullBleed
+            image={MEDIA_ASSETS.mobileAppDashboard}
+            imageAlt="Aplikasi parkir pintar berdampingan dengan dashboard pengelola real-time"
+            imageFallback="Nilai Utama Perusahaan"
+            imageCaptionLabel="Ekosistem Digital"
+            imageCaptionTitle="Transparansi, Kecepatan & Keandalan Layanan"
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              03 · Core Values
+            </p>
+            <h3 className="mt-2.5 text-balance font-display text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold leading-[1.18] tracking-tight text-heading">
+              Nilai Utama dalam Setiap Operasional
+            </h3>
 
-        {/* Direksi & Tim 4-Card Swipeable Bento Carousel (stays in DOM for SEO crawlability) */}
-        <div
-          id="panel-direksi"
-          role="tabpanel"
-          aria-labelledby="tab-direksi"
-          hidden={activeTab !== 'direksi'}
-          className="mt-5 rounded-3xl border border-line bg-card p-6 sm:p-8"
-        >
-          <div id="direksi" className="scroll-mt-24">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h3 className="font-display text-xl font-bold text-heading">
-                  Direksi &amp; Jajaran Pimpinan
-                </h3>
-                <p className="mt-1 text-xs text-muted sm:text-sm">
-                  Geser kartu ke kanan atau kiri untuk melihat Direksi, Komisaris, Team Jakarta &amp; Team Surabaya.
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleStep(-1)}
-                  disabled={!canScrollLeft}
-                  aria-label="Geser kartu tim ke kiri"
-                  data-testid="team-scroll-left"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-band text-heading transition-colors hover:border-primary/50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStep(1)}
-                  disabled={!canScrollRight}
-                  aria-label="Geser kartu tim ke kanan"
-                  data-testid="team-scroll-right"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-band text-heading transition-colors hover:border-primary/50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={trackRef}
-              role="region"
-              aria-label="Daftar kartu tim PT Sejahtera Aman Sejati"
-              data-testid="team-cards-track"
-              onScroll={updateScrollState}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={stopDragging}
-              onMouseLeave={stopDragging}
-              className={`flex gap-5 overflow-x-auto pb-2 select-none touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                isDragging
-                  ? 'cursor-grabbing'
-                  : 'cursor-grab snap-x snap-mandatory scroll-smooth'
-              }`}
-            >
-              {TEAM_CARDS.map((card) => (
-                <article
-                  key={card.id}
-                  data-testid={`team-card-${card.id}`}
-                  className="flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-band/40 sm:w-[calc(52%-10px)] lg:w-[calc(46%-10px)]"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-band">
-                    <ResilientImage
-                      src={card.image}
-                      alt={card.imageAlt}
-                      width={1200}
-                      height={900}
-                      draggable={false}
-                      className="pointer-events-none h-full w-full object-cover object-top"
-                      fallbackLabel={card.title}
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between border-t border-line p-5 sm:p-6">
-                    <div>
-                      <p className="text-xs font-semibold text-primary">
-                        {card.kicker}
-                      </p>
-                      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                        <h4 className="font-display text-xl font-bold tracking-tight text-heading">
-                          {card.title}
-                        </h4>
-                        <span className="text-xs font-medium text-muted">
-                          {card.subtitle}
-                        </span>
-                      </div>
-                      <p className="mt-2.5 text-sm leading-relaxed text-default">
-                        {card.description}
-                      </p>
-                    </div>
-                  </div>
-                </article>
+            <dl className="mt-7 grid grid-cols-1 gap-x-7 gap-y-6 border-t border-line pt-6 sm:grid-cols-2">
+              {CORE_VALUES.map((item) => (
+                <div key={item.id}>
+                  <dt className="flex items-baseline gap-2.5 font-display text-[15px] font-bold text-heading">
+                    <span className="font-mono text-xs font-semibold text-[#C95E00] tabular-nums dark:text-[#FFAF66]">
+                      {item.index}
+                    </span>
+                    <span>{item.title}</span>
+                  </dt>
+                  <dd className="mt-1.5 text-xs leading-relaxed text-muted sm:text-[13.5px]">
+                    {item.description}
+                  </dd>
+                </div>
               ))}
+            </dl>
+
+            {onWatchShowcase && (
+              <div className="mt-7 border-t border-line pt-5">
+                <button
+                  type="button"
+                  onClick={onWatchShowcase}
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+                >
+                  <span>Uji simulasi ROI &amp; efisiensi sistem</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </ImmersiveSplitCard>
+
+          {/* 04. Direksi & Jajaran Pimpinan (Gradient Image Left | Text Right) */}
+          <ImmersiveSplitCard
+            id="direksi"
+            imageSide="left"
+            fullBleed
+            image={activeTeam.image}
+            imageAlt={activeTeam.imageAlt}
+            imagePosition="object-top"
+            imageFallback={activeTeam.title}
+            imageCaptionLabel={activeTeam.kicker}
+            imageCaptionTitle={`${activeTeam.title} · ${activeTeam.subtitle}`}
+            softEdge
+          >
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+                04 · Direksi &amp; Tim
+              </p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => stepTeam(-1)}
+                  aria-label="Tampilkan tim sebelumnya"
+                  data-testid="team-scroll-left"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-band text-heading transition-colors hover:border-primary hover:text-primary"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepTeam(1)}
+                  aria-label="Tampilkan tim berikutnya"
+                  data-testid="team-scroll-right"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-band text-heading transition-colors hover:border-primary hover:text-primary"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4" data-testid={`team-card-${activeTeam.id}`}>
+              <h3 className="text-balance font-display text-[clamp(1.6rem,2.7vw,2.25rem)] font-bold leading-[1.15] tracking-tight text-heading">
+                {activeTeam.title}
+              </h3>
+              <p className="mt-1.5 text-sm font-semibold text-[#C95E00] dark:text-[#FFAF66]">
+                {activeTeam.kicker} · {activeTeam.subtitle}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-muted sm:text-[15px]">
+                {activeTeam.description}
+              </p>
             </div>
 
             <div
               role="tablist"
-              aria-label="Navigasi kartu tim"
-              className="mt-5 flex items-center justify-center gap-2"
+              aria-label="Pilih jajaran tim PT Sejahtera Aman Sejati"
+              data-testid="team-cards-track"
+              className="mt-7 grid grid-cols-2 gap-2 border-t border-line pt-6"
             >
               {TEAM_CARDS.map((card, index) => {
-                const isActive = activeCardIndex === index;
+                const isSelected = index === activeTeamIndex;
                 return (
                   <button
                     key={card.id}
                     type="button"
                     role="tab"
-                    aria-selected={isActive}
-                    aria-label={`Tampilkan kartu ${card.title}`}
-                    onClick={() => scrollToCard(index)}
-                    className={`h-2 rounded-full transition-all duration-200 ${
-                      isActive
-                        ? 'w-7 bg-primary-solid'
-                        : 'w-2.5 bg-line hover:bg-primary/50'
+                    aria-selected={isSelected}
+                    onClick={() => setActiveTeamIndex(index)}
+                    className={`min-h-[44px] cursor-pointer rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
+                      isSelected
+                        ? 'border-primary bg-primary/10 text-heading'
+                        : 'border-line bg-band/55 text-default hover:border-primary/45 hover:bg-band hover:text-heading'
                     }`}
-                  />
+                  >
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      {card.title}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[11px] text-muted">
+                      {card.subtitle}
+                    </span>
+                  </button>
                 );
               })}
             </div>
-          </div>
-        </div>
+          </ImmersiveSplitCard>
+      </div>
 
-        {/* FAQ Panel inside Tentang Kami (stays in DOM for SEO crawlability) */}
-        <div
-          id="panel-faq"
-          role="tabpanel"
-          aria-labelledby="tab-faq"
-          hidden={activeTab !== 'faq'}
-          className="mt-5"
+      {/* 05. FAQ remains in centered rounded split card */}
+      <div className="mx-auto mt-12 max-w-7xl px-5 sm:mt-16 sm:px-8">
+        <ImmersiveSplitCard
+          id="faq"
+          imageSide="right"
+          image={MEDIA_ASSETS.hardwareAnpr}
+          imageAlt="Barrier gate otomatis dengan kamera pembaca plat nomor ANPR"
+          imageFallback="Dukungan & Pertanyaan Umum"
+          imageCaptionLabel="Dukungan Teknis 24/7"
+          imageCaptionTitle="Implementasi Cepat & SLA Terukur"
         >
-          <FaqSection embedded />
-        </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              05 · FAQ
+            </p>
+            <h3 className="mt-2.5 text-balance font-display text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold leading-[1.18] tracking-tight text-heading">
+              Ada pertanyaan? Kami siap{' '}
+              <span className="italic text-[#0076C8] dark:text-[#4DA8FF]">membantu!</span>
+            </h3>
+
+            <div className="mt-6 divide-y divide-line border-y border-line">
+              {FAQ_ITEMS.map((item) => {
+                const isOpen = openFaqId === item.id;
+                return (
+                  <div key={item.id}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`${item.id}-panel`}
+                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                      className="flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                    >
+                      <span className="font-sans text-[13.5px] font-medium leading-snug text-heading sm:text-[14.5px]">
+                        {item.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-primary transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[#C95E00] dark:text-[#FFAF66]' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <div
+                        id={`${item.id}-panel`}
+                        className="pb-4 pr-6 text-xs leading-relaxed text-muted sm:text-[13.5px]"
+                      >
+                        {item.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6">
+              <a
+                href="#form-penawaran"
+                className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+              >
+                <span>Masih ada pertanyaan? Konsultasi gratis</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+        </ImmersiveSplitCard>
       </div>
     </section>
   );

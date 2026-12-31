@@ -1,21 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, Pause, Play } from 'lucide-react';
 import { HERO_SLIDES, type HeroSlide } from '../data/companyData';
-import { HeroQuickForm } from './HeroQuickForm';
+import { buildWhatsAppUrl } from '../utils/parkingCalculator';
 import { ResilientImage } from './ResilientImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface HeroSectionProps {
-  selectedProperty?: string;
+  onScheduleDemo?: () => void;
 }
 
 const AUTO_ADVANCE_MS = 6500;
 const SWIPE_THRESHOLD_PX = 42;
-
-const HERO_BENEFITS = [
-  'Sistem Cashless & Manless',
-  'Transparansi Pendapatan 100%',
-  'Pemeliharaan & Operasional 24/7',
-];
 
 interface HeroMediaLayerProps {
   slide: HeroSlide;
@@ -63,7 +58,7 @@ function HeroMediaLayer({
         preload={isVisible ? 'auto' : 'metadata'}
         onError={() => setVideoFailed(true)}
         style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-        className={`h-full w-full object-cover object-center ${motionClass}`}
+        className={`h-full w-full object-cover object-[70%_center] ${motionClass}`}
       />
     );
   }
@@ -79,7 +74,7 @@ function HeroMediaLayer({
         width={1600}
         height={900}
         fetchPriority={isActive ? 'high' : 'auto'}
-        className="h-full w-full object-cover object-center"
+        className="h-full w-full object-cover object-[70%_center]"
         fallbackLabel={slide.title}
         priority={isActive}
       />
@@ -87,7 +82,7 @@ function HeroMediaLayer({
   );
 }
 
-export function HeroSection({ selectedProperty }: HeroSectionProps) {
+export function HeroSection({ onScheduleDemo }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
@@ -165,6 +160,9 @@ export function HeroSection({ selectedProperty }: HeroSectionProps) {
   };
 
   const activeSlide = HERO_SLIDES[activeIndex];
+  const whatsappUrl = buildWhatsAppUrl(
+    'Halo Tim B2B PT Sejahtera Aman Sejati, saya ingin berdiskusi mengenai pengelolaan operasional parkir, estimasi efisiensi biaya, serta jadwal survei lokasi gratis untuk properti kami.',
+  );
 
   return (
     <section
@@ -179,9 +177,9 @@ export function HeroSection({ selectedProperty }: HeroSectionProps) {
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative flex min-h-[min(100svh,880px)] scroll-mt-20 items-center overflow-hidden bg-[#001C3E] pb-16 pt-24 text-white sm:pb-20 sm:pt-28 lg:py-28"
+      className="relative flex min-h-[min(100svh,820px)] scroll-mt-20 flex-col justify-between overflow-hidden bg-[#001C3E] text-white"
     >
-      {/* Full-Width Photographic Carousel Background with Fade-Out/Reveal Transitions */}
+      {/* Full-Bleed Photographic Carousel Background — right side left open & vivid */}
       <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
         {HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === activeIndex;
@@ -212,123 +210,146 @@ export function HeroSection({ selectedProperty }: HeroSectionProps) {
             </div>
           );
         })}
-        {/* Cinematic BRI Royal Blue Scrim — balances vivid photography & AA+ text contrast */}
-        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-r from-[#001836]/90 via-[#00346E]/60 to-[#001C3E]/38" />
-        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-[#001733]/88 via-transparent to-[#001733]/48" />
+
+        {/* Editorial left-heavy BRI Navy scrim keeping the right half of the photo clear */}
+        <div className="pointer-events-none absolute inset-0 z-[25] bg-[linear-gradient(to_right,rgba(0,21,48,0.96)_0%,rgba(0,28,62,0.88)_36%,rgba(0,38,84,0.4)_62%,rgba(0,28,62,0.06)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 z-[25] bg-gradient-to-t from-[#001733]/70 via-transparent to-[#001733]/48" />
+        <div className="pointer-events-none absolute inset-0 z-[25] bg-[#001733]/35 md:hidden" />
       </div>
 
-      <div className="relative z-30 mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left 7-col Lead Hook, Value Proposition & 3 Checkmarks */}
-          <div className="lg:col-span-7">
-            <p className="text-xs font-bold text-[#FFAF66] sm:text-sm">
-              PT Sejahtera Aman Sejati · Manajemen Parkir B2B
-            </p>
+      {/* Main Editorial Left-Aligned Content Stack */}
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-8 pt-28 sm:px-8 sm:pt-32 lg:pb-12 lg:pt-36">
+        <div className="w-full max-w-[650px]">
+          <p className="mb-3.5 text-xs font-semibold uppercase tracking-[0.11em] text-[#8DC9FF] sm:text-[13px]">
+            Mitra Pengelolaan Operasional untuk Gedung &amp; Kawasan Komersial
+          </p>
 
-            <h1 className="mt-3 text-balance font-display text-[clamp(2rem,4vw,3.35rem)] font-bold leading-[1.1] tracking-[-0.025em] text-white">
-              Optimalkan Pendapatan &amp; Keamanan Parkir Properti Anda
-            </h1>
+          <h1 className="text-balance font-display text-[clamp(1.95rem,3.6vw,3.05rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+            Tingkatkan Pendapatan &amp; Efisiensi Parkir dengan SLA Terukur.
+          </h1>
 
-            <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-slate-200 sm:text-base">
-              Sistem Manajemen Parkir Otomatis Berbasis IoT &amp; Cloud untuk Mall,
-              Rumah Sakit, Kantor, dan Kawasan Komersial. Gratis Survei Lokasi &amp;
-              Studi Kelayakan.
-            </p>
+          <p className="mt-4 max-w-[600px] text-pretty text-[15px] leading-relaxed text-blue-50/90 sm:text-[16.5px]">
+            Pengelolaan parkir otomatis berbasis IoT &amp; cloud untuk kantor, mal,
+            rumah sakit, dan kawasan komersial di seluruh kota besar Indonesia.
+          </p>
 
-            <ul className="mt-6 space-y-2.5 text-sm font-medium text-white sm:text-[15px]">
-              {HERO_BENEFITS.map((benefit) => (
-                <li key={benefit} className="flex items-center gap-2.5">
-                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#4DA8FF]/25 text-[#8DC9FF]">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Dual CTA: High-contrast WhatsApp B2B + Minta Proposal */}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[52px] shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-lg bg-[#25D366] px-6 py-3.5 text-sm font-extrabold text-[#001C3E] transition-colors hover:bg-[#1EC05A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] sm:text-[15px]"
+            >
+              <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#001C3E]" />
+              <span>Chat WhatsApp Tim B2B</span>
+            </a>
 
-            {/* Subtle Carousel Controls matching our preserved hero transition requirement */}
-            <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-white/15 pt-4">
-              <p className="text-xs font-medium text-sky-100/90">
-                <span className="font-semibold text-[#8DC9FF]">{activeSlide.tabLabel}</span>
-                <span aria-hidden="true"> · </span>
-                <span>{activeSlide.title}</span>
-              </p>
+            <button
+              type="button"
+              onClick={onScheduleDemo}
+              className="inline-flex min-h-[52px] shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/45 bg-[#001733]/75 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:border-white/75 hover:bg-[#001733]/92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DC9FF] sm:text-[15px]"
+            >
+              <FileText className="h-4.5 w-4.5 shrink-0 text-[#F58220]" aria-hidden="true" />
+              <span>Minta Proposal</span>
+            </button>
+          </div>
 
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={goToPrev}
-                  aria-label="Gambar sebelumnya"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-[#8DC9FF]"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
+          {/* 3-Point Micro-Proof */}
+          <ul
+            aria-label="Keunggulan layanan"
+            className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11.5px] font-medium text-blue-100/90 sm:gap-x-2.5 sm:text-sm"
+          >
+            <li className="whitespace-nowrap">Survei Lokasi Gratis</li>
+            <li className="inline-flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
+              <span aria-hidden="true" className="text-[#F58220]">•</span>
+              <span>SLA Terukur</span>
+            </li>
+            <li className="inline-flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
+              <span aria-hidden="true" className="text-[#F58220]">•</span>
+              <span>Laporan Transparan</span>
+            </li>
+          </ul>
+        </div>
+      </div>
 
-                <div
-                  role="tablist"
-                  aria-label="Indikator gambar hero"
-                  className="flex items-center gap-1"
-                >
-                  {HERO_SLIDES.map((slide, idx) => {
-                    const isActive = idx === activeIndex;
-                    return (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={`Tampilkan slide ${idx + 1}: ${slide.title}`}
-                        onClick={() => selectSlide(idx)}
-                        className="flex min-h-[30px] items-center px-1"
-                      >
+      {/* Minimal Bottom-Left Carousel Controls */}
+      <div className="relative z-30 mx-auto w-full max-w-7xl px-5 pb-24 sm:px-8 sm:pb-8">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={goToPrev}
+              aria-label="Gambar sebelumnya"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#8DC9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DC9FF]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div
+              role="tablist"
+              aria-label="Indikator gambar hero"
+              className="flex items-center gap-1"
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Tampilkan slide ${idx + 1}: ${slide.title}`}
+                    onClick={() => selectSlide(idx)}
+                    className="flex min-h-[30px] cursor-pointer items-center px-1"
+                  >
+                    <span
+                      className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ${
+                        isActive ? 'w-6 bg-white/30' : 'w-2 bg-white/40 hover:bg-white/70'
+                      }`}
+                    >
+                      {isActive && (
                         <span
-                          className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ${
-                            isActive ? 'w-6 bg-white/30' : 'w-2 bg-white/40 hover:bg-white/70'
-                          }`}
-                        >
-                          {isActive && (
-                            <span
-                              key={`progress-${slide.id}-${activeIndex}`}
-                              style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                              className="animate-hero-progress block h-full w-full rounded-full bg-[#F58220]"
-                            />
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsUserPaused((prev) => !prev)}
-                  aria-label={isUserPaused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
-                  aria-pressed={isUserPaused}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-[#8DC9FF]"
-                >
-                  {isUserPaused ? (
-                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={goToNext}
-                  aria-label="Gambar berikutnya"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-[#8DC9FF]"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+                          key={`progress-${slide.id}-${activeIndex}`}
+                          style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+                          className="animate-hero-progress block h-full w-full rounded-full bg-[#F58220]"
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsUserPaused((prev) => !prev)}
+              aria-label={isUserPaused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
+              aria-pressed={isUserPaused}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#8DC9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DC9FF]"
+            >
+              {isUserPaused ? (
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={goToNext}
+              aria-label="Gambar berikutnya"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#8DC9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DC9FF]"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
 
-          {/* Right 5-col Floating White Lead Form Card */}
-          <div className="lg:col-span-5 lg:pl-6">
-            <HeroQuickForm selectedProperty={selectedProperty} />
-          </div>
+          <p className="text-xs font-medium text-sky-100/85">
+            <span className="font-semibold text-[#8DC9FF]">{activeSlide.tabLabel}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{activeSlide.title}</span>
+          </p>
         </div>
       </div>
     </section>

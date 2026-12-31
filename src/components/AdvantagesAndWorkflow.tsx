@@ -61,10 +61,10 @@ export function PainToOutcomeSection() {
             </h2>
           </div>
           <a
-            href="#estimasi-roi"
+            href="#form-penawaran"
             className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-primary-solid px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-solid-hover"
           >
-            <span>Hitung Kerugian Anda</span>
+            <span>Konsultasi Gratis</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>

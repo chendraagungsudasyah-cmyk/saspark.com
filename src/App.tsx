@@ -13,17 +13,23 @@ import {
   TechnologyFeaturesSection,
   TrustLogoStrip,
 } from './components/ReferenceFunnelSections';
-import { RoiCalculatorSection } from './components/RoiCalculatorSection';
 import { WhatsAppFloat } from './components/WhatsAppFloat';
 import type { AboutSubSection } from './data/companyData';
+import {
+  smoothScrollToElement,
+  useScrollReveal,
+  useSmoothScroll,
+} from './utils/smoothScroll';
 
 export default function App() {
+  useSmoothScroll();
+  useScrollReveal();
   const [presetLead, setPresetLead] = useState<PresetLead | null>(null);
-  const [selectedHeroProperty, setSelectedHeroProperty] = useState<string>('');
   const [activeAboutTab, setActiveAboutTab] = useState<AboutSubSection>(() => {
     if (typeof window === 'undefined') return 'profil-perusahaan';
     const hash = window.location.hash;
     if (hash === '#visi-misi') return 'visi-misi';
+    if (hash === '#core-values') return 'core-values';
     if (hash === '#direksi' || hash === '#team-kami') return 'direksi';
     if (hash === '#faq') return 'faq';
     return 'profil-perusahaan';
@@ -36,6 +42,8 @@ export default function App() {
         setActiveAboutTab('profil-perusahaan');
       } else if (hash === '#visi-misi') {
         setActiveAboutTab('visi-misi');
+      } else if (hash === '#core-values') {
+        setActiveAboutTab('core-values');
       } else if (hash === '#direksi' || hash === '#team-kami') {
         setActiveAboutTab('direksi');
       } else if (hash === '#faq') {
@@ -50,49 +58,31 @@ export default function App() {
     setActiveAboutTab(tab);
     if (scrollToSection) {
       window.requestAnimationFrame(() => {
-        const targetId =
-          tab === 'direksi' ? 'direksi' : tab === 'faq' ? 'faq' : 'tentang';
         const target =
-          document.getElementById(targetId) ?? document.getElementById('tentang');
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+          document.getElementById(tab) ?? document.getElementById('tentang');
+        smoothScrollToElement(target);
       });
     }
   };
 
   const handleSelectPropertySegment = (propertyType: string) => {
-    setSelectedHeroProperty(propertyType);
-    const target = document.getElementById('form-hero');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    setPresetLead({
+      slotInfo: propertyType,
+      message: `Tertarik solusi parkir untuk ${propertyType}. Mohon jadwal survei lokasi & estimasi pendapatan.`,
+      source: 'contact_form',
+      nonce: Date.now(),
+    });
+    smoothScrollToElement(document.getElementById('form-penawaran'));
   };
 
   const handleNavigateContact = (
     message?: string,
-    targetId: 'form-penawaran' | 'form-hero' | 'estimasi-roi' = 'form-penawaran',
+    targetId: 'form-penawaran' | 'form-hero' = 'form-penawaran',
   ) => {
     if (message) {
       setPresetLead({ message, source: 'contact_form', nonce: Date.now() });
     }
-    const target = document.getElementById(targetId);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleApplyRoiToDemo = (payload: { slotInfo: string; message: string }) => {
-    setPresetLead({
-      slotInfo: payload.slotInfo,
-      message: payload.message,
-      source: 'roi_calculator',
-      nonce: Date.now(),
-    });
-    const target = document.getElementById('form-penawaran');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    smoothScrollToElement(document.getElementById(targetId));
   };
 
   return (
@@ -106,21 +96,19 @@ export default function App() {
       <Header
         activeAboutTab={activeAboutTab}
         onSelectAboutTab={(tab) => handleSelectAboutTab(tab, true)}
-        onScheduleDemo={() => handleNavigateContact(undefined, 'form-hero')}
+        onScheduleDemo={() => handleNavigateContact(undefined, 'form-penawaran')}
       />
       <main id="konten-utama" tabIndex={-1} className="focus:outline-none">
-        {/* 1. Beranda (Hero & Lead Form + Trust Strip) */}
-        <HeroSection selectedProperty={selectedHeroProperty} />
+        {/* 1. Beranda (Hero & Trust Strip) */}
+        <HeroSection
+          onScheduleDemo={() => handleNavigateContact(undefined, 'form-penawaran')}
+        />
         <TrustLogoStrip />
 
         {/* 2. Tentang Kami (Visi & Misi + 4 Swipeable Team Cards) */}
-        <AboutSection
-          activeTab={activeAboutTab}
-          onTabChange={(tab) => handleSelectAboutTab(tab, false)}
-          onWatchShowcase={() => handleNavigateContact(undefined, 'estimasi-roi')}
-        />
+        <AboutSection />
 
-        {/* 3. Layanan (Target Properti, Teknologi, Skema Kerja Sama & Kalkulator ROI) */}
+        {/* 3. Layanan (Target Properti, Teknologi & Skema Kerja Sama) */}
         <PropertySegmentsSection onSelectProperty={handleSelectPropertySegment} />
         <TechnologyFeaturesSection />
         <PartnershipSchemesSection
@@ -131,7 +119,6 @@ export default function App() {
             )
           }
         />
-        <RoiCalculatorSection onApplyToDemo={handleApplyRoiToDemo} />
 
         {/* 4. Portofolio & Testimoni */}
         <PortfolioAndQuoteSection

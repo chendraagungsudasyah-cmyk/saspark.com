@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, Phone, X } from 'lucide-react';
 import { CONTACT_INFO, type AboutSubSection } from '../data/companyData';
 import { ThemeToggle } from './ThemeToggle';
+import { smoothScrollToElement } from '../utils/smoothScroll';
 
 interface HeaderProps {
   activeAboutTab: AboutSubSection;
@@ -9,10 +10,19 @@ interface HeaderProps {
   onScheduleDemo: (presetMessage?: string) => void;
 }
 
-const NAV_LINKS = [
+type DropdownKey = 'about' | 'business';
+
+interface NavItem {
+  href: string;
+  label: string;
+  dropdownKey?: DropdownKey;
+}
+
+const NAV_LINKS: NavItem[] = [
   { href: '#beranda', label: 'Beranda' },
-  { href: '#tentang', label: 'Tentang Kami', hasSubMenu: true },
+  { href: '#tentang', label: 'Tentang Kami', dropdownKey: 'about' },
   { href: '#solusi', label: 'Layanan' },
+  { href: '#skema-kerja-sama', label: 'Skema Bisnis', dropdownKey: 'business' },
   { href: '#portofolio', label: 'Portofolio' },
   { href: '#artikel', label: 'Artikel' },
   { href: '#kontak', label: 'Kontak' },
@@ -21,8 +31,27 @@ const NAV_LINKS = [
 const ABOUT_SUBMENU: { id: AboutSubSection; href: string; label: string }[] = [
   { id: 'profil-perusahaan', href: '#profil-perusahaan', label: 'Profil Perusahaan' },
   { id: 'visi-misi', href: '#visi-misi', label: 'Visi & Misi' },
+  { id: 'core-values', href: '#core-values', label: 'Core Values' },
   { id: 'direksi', href: '#direksi', label: 'Direksi' },
   { id: 'faq', href: '#faq', label: 'FAQ' },
+];
+
+const BUSINESS_SUBMENU: { id: string; href: string; label: string }[] = [
+  {
+    id: 'pengelolaan-area-parkir',
+    href: '#pengelolaan-area-parkir',
+    label: 'Pengelolaan Area Parkir',
+  },
+  {
+    id: 'jual-sewa-perangkat-parkir',
+    href: '#jual-sewa-perangkat-parkir',
+    label: 'Jual Dan Sewa Perangkat Parkir',
+  },
+  {
+    id: 'sewa-sistem',
+    href: '#sewa-sistem',
+    label: 'Sewa Sistem',
+  },
 ];
 
 export function Header({
@@ -31,13 +60,14 @@ export function Header({
   onScheduleDemo,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [hoverOpen, setHoverOpen] = useState(false);
-  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [hoveredDropdown, setHoveredDropdown] = useState<DropdownKey | null>(null);
+  const [pinnedDropdown, setPinnedDropdown] = useState<DropdownKey | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState('');
-  const aboutDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [activeBusinessId, setActiveBusinessId] = useState<string>('');
+  const navRef = useRef<HTMLElement | null>(null);
 
-  const aboutMenuOpen = hoverOpen || pinnedOpen;
+  const openDropdown = hoveredDropdown ?? pinnedDropdown;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -65,17 +95,14 @@ export function Header({
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileOpen(false);
-        setHoverOpen(false);
-        setPinnedOpen(false);
+        setHoveredDropdown(null);
+        setPinnedDropdown(null);
       }
     };
     const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        aboutDropdownRef.current &&
-        !aboutDropdownRef.current.contains(event.target as Node)
-      ) {
-        setHoverOpen(false);
-        setPinnedOpen(false);
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setHoveredDropdown(null);
+        setPinnedDropdown(null);
       }
     };
     window.addEventListener('keydown', handleKey);
@@ -86,21 +113,34 @@ export function Header({
     };
   }, []);
 
-  const handleAboutTriggerClick = () => {
-    if (pinnedOpen) {
-      setPinnedOpen(false);
-      setHoverOpen(false);
+  const handleDropdownTriggerClick = (key: DropdownKey) => {
+    if (pinnedDropdown === key) {
+      setPinnedDropdown(null);
+      setHoveredDropdown(null);
     } else {
-      setPinnedOpen(true);
+      setPinnedDropdown(key);
     }
   };
 
-  const handleSubMenuSelect = (tab: AboutSubSection) => {
-    setHoverOpen(false);
-    setPinnedOpen(false);
+  const handleAboutSubMenuSelect = (tab: AboutSubSection) => {
+    setHoveredDropdown(null);
+    setPinnedDropdown(null);
     setMobileOpen(false);
     window.history.replaceState(null, '', `#${tab}`);
     onSelectAboutTab(tab);
+  };
+
+  const handleBusinessSubMenuSelect = (id: string) => {
+    setActiveBusinessId(id);
+    setHoveredDropdown(null);
+    setPinnedDropdown(null);
+    setMobileOpen(false);
+    window.history.replaceState(null, '', `#${id}`);
+    window.requestAnimationFrame(() => {
+      const target =
+        document.getElementById('skema-kerja-sama') ?? document.getElementById(id);
+      smoothScrollToElement(target);
+    });
   };
 
   const overHero = !scrolled && !mobileOpen;
@@ -113,10 +153,10 @@ export function Header({
           : 'border-line bg-page/95 backdrop-blur-xl shadow-xs'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-[72px] lg:gap-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-[72px] lg:gap-3 xl:gap-6 xl:px-8">
         <a
           href="#beranda"
-          className={`inline-flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-base font-extrabold tracking-[-0.02em] transition-colors sm:text-[17px] ${
+          className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap font-display text-[15px] font-extrabold tracking-[-0.02em] transition-colors sm:text-base xl:gap-2.5 xl:text-[17px] ${
             overHero ? 'text-white' : 'text-heading'
           }`}
         >
@@ -125,33 +165,39 @@ export function Header({
             alt="Logo PT Sejahtera Aman Sejati"
             width={34}
             height={34}
-            className="h-8.5 w-8.5 shrink-0 object-contain"
+            className="h-8 w-8 shrink-0 object-contain xl:h-8.5 xl:w-8.5"
           />
           <span>PT Sejahtera Aman Sejati</span>
         </a>
 
         <nav
+          ref={navRef}
           aria-label="Navigasi utama"
-          className="hidden items-center gap-4 lg:flex xl:gap-5"
+          className="hidden items-center gap-2.5 lg:flex xl:gap-4"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeHref === link.href;
 
-            if (link.hasSubMenu) {
+            if (link.dropdownKey) {
+              const key = link.dropdownKey;
+              const isMenuOpen = openDropdown === key;
+              const subItems = key === 'about' ? ABOUT_SUBMENU : BUSINESS_SUBMENU;
+              const menuLabel =
+                key === 'about' ? 'Sub menu Tentang Kami' : 'Sub menu Skema Bisnis';
+
               return (
                 <div
                   key={link.href}
-                  ref={aboutDropdownRef}
                   className="relative"
-                  onMouseEnter={() => setHoverOpen(true)}
-                  onMouseLeave={() => setHoverOpen(false)}
+                  onMouseEnter={() => setHoveredDropdown(key)}
+                  onMouseLeave={() => setHoveredDropdown(null)}
                 >
                   <button
                     type="button"
-                    aria-expanded={aboutMenuOpen}
+                    aria-expanded={isMenuOpen}
                     aria-haspopup="menu"
-                    onClick={handleAboutTriggerClick}
-                    className={`relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-2 text-sm font-medium transition-colors duration-150 ${
+                    onClick={() => handleDropdownTriggerClick(key)}
+                    className={`relative inline-flex shrink-0 cursor-pointer items-center gap-0.5 whitespace-nowrap py-2 text-xs font-medium transition-colors duration-150 xl:gap-1 xl:text-sm ${
                       overHero
                         ? isActive
                           ? 'font-semibold text-[#8DC9FF]'
@@ -164,7 +210,7 @@ export function Header({
                     <span>{link.label}</span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                        aboutMenuOpen ? 'rotate-180' : ''
+                        isMenuOpen ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
                     />
@@ -178,21 +224,28 @@ export function Header({
                     )}
                   </button>
 
-                  {aboutMenuOpen && (
+                  {isMenuOpen && (
                     <div
                       role="menu"
-                      aria-label="Sub menu Tentang Kami"
+                      aria-label={menuLabel}
                       className="absolute left-0 top-full z-50 pt-1.5"
                     >
-                      <div className="min-w-[205px] rounded-xl border border-line bg-card p-1.5 shadow-lg shadow-slate-900/10 dark:shadow-black/50">
-                        {ABOUT_SUBMENU.map((item) => {
-                          const isSubActive = activeAboutTab === item.id;
+                      <div className="min-w-[240px] rounded-xl border border-line bg-card p-1.5 shadow-lg shadow-slate-900/10 dark:shadow-black/50">
+                        {subItems.map((item) => {
+                          const isSubActive =
+                            key === 'about'
+                              ? activeAboutTab === item.id
+                              : activeBusinessId === item.id;
                           return (
                             <button
                               key={item.id}
                               type="button"
                               role="menuitem"
-                              onClick={() => handleSubMenuSelect(item.id)}
+                              onClick={() =>
+                                key === 'about'
+                                  ? handleAboutSubMenuSelect(item.id as AboutSubSection)
+                                  : handleBusinessSubMenuSelect(item.id)
+                              }
                               className={`flex min-h-[40px] w-full cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
                                 isSubActive
                                   ? 'bg-primary/10 font-semibold text-primary'
@@ -215,7 +268,7 @@ export function Header({
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative shrink-0 whitespace-nowrap py-2 text-sm font-medium transition-colors duration-150 ${
+                className={`relative shrink-0 whitespace-nowrap py-2 text-xs font-medium transition-colors duration-150 xl:text-sm ${
                   overHero
                     ? isActive
                       ? 'font-semibold text-[#8DC9FF]'
@@ -239,10 +292,10 @@ export function Header({
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <a
             href={`tel:${CONTACT_INFO.whatsapp.replace(/\s+/g, '')}`}
-            className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold transition-colors xl:inline-flex ${
+            className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold transition-colors 2xl:inline-flex ${
               overHero
                 ? 'text-white hover:text-[#8DC9FF]'
                 : 'text-heading hover:text-primary'
@@ -264,7 +317,7 @@ export function Header({
                 'Saya ingin menjadwalkan konsultasi & estimasi pendapatan parkir gratis.',
               )
             }
-            className="hidden min-h-[40px] shrink-0 whitespace-nowrap rounded-lg bg-[#F58220] px-4.5 py-2 text-sm font-bold text-[#001C3E] transition-colors duration-150 hover:bg-[#E07010] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F58220] sm:inline-flex sm:items-center"
+            className="hidden min-h-[40px] shrink-0 whitespace-nowrap rounded-lg bg-[#F58220] px-3 py-2 text-xs font-bold text-[#001C3E] transition-colors duration-150 hover:bg-[#E07010] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F58220] sm:inline-flex sm:items-center xl:px-4 xl:text-sm"
           >
             Konsultasi Gratis
           </button>
@@ -294,11 +347,13 @@ export function Header({
         <nav
           id="mobile-navigation"
           aria-label="Navigasi seluler"
-          className="border-t border-line bg-page px-5 pb-5 pt-3 lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-page px-5 pb-5 pt-3 lg:hidden"
         >
           <div className="flex flex-col divide-y divide-line/60">
             {NAV_LINKS.map((link) => {
-              if (link.hasSubMenu) {
+              if (link.dropdownKey) {
+                const key = link.dropdownKey;
+                const subItems = key === 'about' ? ABOUT_SUBMENU : BUSINESS_SUBMENU;
                 return (
                   <div key={link.href} className="py-1">
                     <a
@@ -309,20 +364,30 @@ export function Header({
                       {link.label}
                     </a>
                     <div className="mb-1 flex flex-col gap-0.5 pl-4">
-                      {ABOUT_SUBMENU.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleSubMenuSelect(item.id)}
-                          className={`flex min-h-[44px] w-full items-center rounded-lg px-3 text-left text-sm transition-colors ${
-                            activeAboutTab === item.id
-                              ? 'bg-primary/10 font-semibold text-primary'
-                              : 'font-medium text-muted hover:text-primary'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
+                      {subItems.map((item) => {
+                        const isSubActive =
+                          key === 'about'
+                            ? activeAboutTab === item.id
+                            : activeBusinessId === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() =>
+                              key === 'about'
+                                ? handleAboutSubMenuSelect(item.id as AboutSubSection)
+                                : handleBusinessSubMenuSelect(item.id)
+                            }
+                            className={`flex min-h-[44px] w-full items-center rounded-lg px-3 text-left text-sm transition-colors ${
+                              isSubActive
+                                ? 'bg-primary/10 font-semibold text-primary'
+                                : 'font-medium text-muted hover:text-primary'
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 );

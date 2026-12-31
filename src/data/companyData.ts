@@ -16,7 +16,50 @@ export const MEDIA_ASSETS = {
   partnershipSkyline: '/src/assets/images/sas_partnership_skyline_immersive_1798619393141.jpg',
 };
 
-export type AboutSubSection = 'profil-perusahaan' | 'visi-misi' | 'direksi' | 'faq';
+export type AboutSubSection =
+  | 'profil-perusahaan'
+  | 'visi-misi'
+  | 'core-values'
+  | 'direksi'
+  | 'faq';
+
+export interface CoreValueItem {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+}
+
+export const CORE_VALUES: CoreValueItem[] = [
+  {
+    id: 'integritas',
+    index: '01',
+    title: 'Integritas & Transparansi',
+    description:
+      'Menjaga keakuratan setiap transaksi dan laporan keuangan yang dapat diaudit secara terbuka oleh mitra.',
+  },
+  {
+    id: 'keandalan',
+    index: '02',
+    title: 'Keandalan SLA',
+    description:
+      'Berkomitmen pada uptime cloud 99,8%, respons teknisi 24/7, dan pemeliharaan preventif tepat jadwal.',
+  },
+  {
+    id: 'inovasi',
+    index: '03',
+    title: 'Inovasi Berkelanjutan',
+    description:
+      'Terus menyempurnakan integrasi cashless QRIS, kamera ANPR, dan analitik operasional berbasis data.',
+  },
+  {
+    id: 'kemitraan',
+    index: '04',
+    title: 'Fokus Kemitraan',
+    description:
+      'Membangun solusi fleksibel yang berorientasi pada peningkatan pendapatan dan kepuasan pengguna gedung.',
+  },
+];
 
 export interface TeamCardItem {
   id: string;

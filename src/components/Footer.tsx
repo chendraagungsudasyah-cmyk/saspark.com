@@ -48,11 +48,6 @@ export function Footer({ onSelectAboutTab }: FooterProps) {
                 </a>
               </li>
               <li>
-                <a href="#estimasi-roi" className="transition-colors hover:text-[#8DC9FF]">
-                  Kalkulator ROI
-                </a>
-              </li>
-              <li>
                 <a
                   href="#profil-perusahaan"
                   onClick={(event) => {
@@ -76,6 +71,19 @@ export function Footer({ onSelectAboutTab }: FooterProps) {
                   className="transition-colors hover:text-[#8DC9FF]"
                 >
                   Visi &amp; Misi
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#core-values"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    window.history.replaceState(null, '', '#core-values');
+                    onSelectAboutTab('core-values');
+                  }}
+                  className="transition-colors hover:text-[#8DC9FF]"
+                >
+                  Core Values
                 </a>
               </li>
               <li>

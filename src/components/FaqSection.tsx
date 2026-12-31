@@ -1,144 +1,96 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { FAQ_ITEMS } from '../data/companyData';
-
-type FaqCategoryId = 'umum' | 'layanan' | 'kerjasama';
-
-const FAQ_CATEGORIES: { id: FaqCategoryId; label: string; itemIds: string[] }[] = [
-  {
-    id: 'umum',
-    label: 'Umum',
-    itemIds: ['faq-cashless', 'faq-offline'],
-  },
-  {
-    id: 'layanan',
-    label: 'Layanan',
-    itemIds: ['faq-security', 'faq-hardware'],
-  },
-  {
-    id: 'kerjasama',
-    label: 'Kerjasama',
-    itemIds: ['faq-install', 'faq-sla'],
-  },
-];
+import { FAQ_ITEMS, type FaqItem } from '../data/companyData';
 
 interface FaqSectionProps {
   embedded?: boolean;
 }
 
-export function FaqSection({ embedded = false }: FaqSectionProps) {
-  const [activeCategory, setActiveCategory] = useState<FaqCategoryId>('umum');
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+interface FaqAccordionCardProps {
+  item: FaqItem;
+  isOpen: boolean;
+  onToggle: (id: string) => void;
+}
 
-  const selectedCategoryObj =
-    FAQ_CATEGORIES.find((cat) => cat.id === activeCategory) ?? FAQ_CATEGORIES[0];
+function FaqAccordionCard({ item, isOpen, onToggle }: FaqAccordionCardProps) {
+  return (
+    <div
+      className={`overflow-hidden rounded-lg border transition-colors ${
+        isOpen
+          ? 'border-[#C4DCF2] bg-[#EAF2FA] dark:border-[#1B538D] dark:bg-[#0A3A6E]'
+          : 'border-transparent bg-[#F3F6FA] hover:bg-[#EAF1F8] dark:bg-[#07315E] dark:hover:bg-[#0A3A6E]'
+      }`}
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={`${item.id}-panel`}
+        onClick={() => onToggle(item.id)}
+        className="flex min-h-[68px] w-full cursor-pointer items-center justify-between gap-5 px-6 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00529C] dark:focus-visible:outline-[#4DA8FF]"
+      >
+        <span className="font-sans text-[15px] font-medium leading-snug text-heading sm:text-[15.5px]">
+          {item.question}
+        </span>
+        <ChevronDown
+          className={`h-4.5 w-4.5 shrink-0 text-[#5C728A] transition-transform duration-200 dark:text-blue-200/80 ${
+            isOpen ? 'rotate-180 text-[#00529C] dark:text-[#4DA8FF]' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
 
-  const visibleItems = FAQ_ITEMS.filter((item) =>
-    selectedCategoryObj.itemIds.includes(item.id),
+      {isOpen && (
+        <div
+          id={`${item.id}-panel`}
+          className="px-6 pb-5 pr-10 text-sm leading-relaxed text-muted sm:text-[15px]"
+        >
+          {item.answer}
+        </div>
+      )}
+    </div>
   );
+}
 
-  const handleSelectCategory = (catId: FaqCategoryId) => {
-    setActiveCategory(catId);
-    const nextCat = FAQ_CATEGORIES.find((c) => c.id === catId);
-    setOpenId(nextCat?.itemIds[0] ?? null);
-  };
+export function FaqSection({ embedded = false }: FaqSectionProps) {
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
 
-  const content = (
-    <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-      {/* Left BRI Navy Category Selector Tile */}
-      <div className="flex flex-col justify-between rounded-3xl border border-[#134478]/70 bg-gradient-to-br from-[#001733] via-[#002D62] to-[#004A8F] p-6 text-white sm:p-8 lg:col-span-4">
-        <div>
-          <p className="text-xs font-semibold text-[#FFAF66]">Tanya Jawab</p>
-          <h3 className="mt-2 text-balance font-display text-[clamp(1.45rem,2.4vw,2rem)] font-bold leading-[1.15] tracking-tight text-white">
-            Pertanyaan Umum
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-blue-100/90">
-            Ringkasan informasi penting seputar pembayaran cashless, keamanan ANPR,
-            pemasangan perangkat, dan layanan teknis 24/7.
-          </p>
+  // Split evenly into two independent vertical stacks so opening one card never shifts its neighbor column
+  const midpoint = Math.ceil(FAQ_ITEMS.length / 2);
+  const leftColumn = FAQ_ITEMS.slice(0, midpoint);
+  const rightColumn = FAQ_ITEMS.slice(midpoint);
+
+  const innerContent = (
+    <div className="mx-auto max-w-5xl">
+      <h3 className="text-center font-display text-[clamp(1.55rem,2.8vw,2.15rem)] font-bold tracking-[-0.02em] text-heading">
+        Ada pertanyaan? Kami siap{' '}
+        <span className="italic text-[#0076C8] dark:text-[#4DA8FF]">membantu!</span>
+      </h3>
+
+      <div className="mt-10 grid grid-cols-1 items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-x-7">
+        <div className="flex flex-col gap-4">
+          {leftColumn.map((item) => (
+            <FaqAccordionCard
+              key={item.id}
+              item={item}
+              isOpen={openId === item.id}
+              onToggle={toggleItem}
+            />
+          ))}
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Kategori pertanyaan umum"
-          className="mt-7 flex flex-row gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"
-        >
-          {FAQ_CATEGORIES.map((category) => {
-            const isActive = category.id === activeCategory;
-            return (
-              <button
-                key={category.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleSelectCategory(category.id)}
-                className={`min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-5 py-2.5 text-left font-display text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F58220] lg:w-full ${
-                  isActive
-                    ? 'bg-[#F58220] text-[#001C3E]'
-                    : 'bg-white/10 text-blue-50 hover:bg-white/20 hover:text-white'
-                }`}
-              >
-                {category.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <a
-          href="#form-penawaran"
-          className="mt-6 inline-flex min-h-[40px] items-center border-t border-white/15 pt-4 text-xs font-semibold text-[#8DC9FF] transition-colors hover:text-white sm:text-sm"
-        >
-          Masih ada pertanyaan? Konsultasi gratis
-        </a>
-      </div>
-
-      {/* Right BRI Navy Accordion Container */}
-      <div className="flex flex-col justify-center rounded-3xl border border-[#134478]/70 bg-[#001C3E] p-6 text-white sm:p-8 lg:col-span-8 lg:p-10">
-        <div className="divide-y divide-white/15 border-y border-white/15">
-          {visibleItems.map((item) => {
-            const isOpen = openId === item.id;
-            return (
-              <div key={item.id}>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={`${item.id}-panel`}
-                  onClick={() => toggleItem(item.id)}
-                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-6 py-5 text-left transition-colors hover:text-[#8DC9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F58220] sm:py-6"
-                >
-                  <span className="font-display text-base font-semibold leading-snug text-white sm:text-lg">
-                    {item.question}
-                  </span>
-                  <span
-                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
-                      isOpen
-                        ? 'border-[#F58220] bg-[#F58220] text-[#001C3E]'
-                        : 'border-white/30 bg-transparent text-white'
-                    }`}
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
-                {isOpen && (
-                  <div
-                    id={`${item.id}-panel`}
-                    className="pb-6 pr-10 text-sm leading-relaxed text-blue-100/90 sm:text-[15px]"
-                  >
-                    {item.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div className="flex flex-col gap-4">
+          {rightColumn.map((item) => (
+            <FaqAccordionCard
+              key={item.id}
+              item={item}
+              isOpen={openId === item.id}
+              onToggle={toggleItem}
+            />
+          ))}
         </div>
       </div>
     </div>
@@ -146,15 +98,21 @@ export function FaqSection({ embedded = false }: FaqSectionProps) {
 
   if (embedded) {
     return (
-      <div id="faq" className="scroll-mt-24">
-        {content}
+      <div
+        id="faq"
+        className="scroll-mt-24 rounded-3xl border border-line bg-card px-6 py-12 sm:px-10 sm:py-16 lg:px-14"
+      >
+        {innerContent}
       </div>
     );
   }
 
   return (
-    <section id="faq" className="bg-band scroll-mt-20 py-10 sm:py-14">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">{content}</div>
+    <section
+      id="faq"
+      className="scroll-mt-20 bg-page py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">{innerContent}</div>
     </section>
   );
 }

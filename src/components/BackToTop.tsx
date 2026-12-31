@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { smoothScrollToY } from '../utils/smoothScroll';
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -14,13 +15,7 @@ export function BackToTop() {
   }, []);
 
   const handleClick = () => {
-    const prefersReduced =
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReduced ? 'auto' : 'smooth',
-    });
+    smoothScrollToY(0, 720);
   };
 
   return (
