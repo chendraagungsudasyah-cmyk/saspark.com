@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, Phone, X } from 'lucide-react';
-import { CONTACT_INFO, type AboutSubSection } from '../data/companyData';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import type { AboutSubSection } from '../data/companyData';
 import { ThemeToggle } from './ThemeToggle';
 import { smoothScrollToElement } from '../utils/smoothScroll';
 
@@ -293,21 +293,6 @@ export function Header({
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <a
-            href={`tel:${CONTACT_INFO.whatsapp.replace(/\s+/g, '')}`}
-            className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold transition-colors 2xl:inline-flex ${
-              overHero
-                ? 'text-white hover:text-[#8DC9FF]'
-                : 'text-heading hover:text-primary'
-            }`}
-          >
-            <Phone
-              className={`h-3.5 w-3.5 ${overHero ? 'text-[#8DC9FF]' : 'text-primary'}`}
-              aria-hidden="true"
-            />
-            <span className="tabular-nums">{CONTACT_INFO.whatsapp}</span>
-          </a>
-
           <ThemeToggle onDarkHero={overHero} />
 
           <button
