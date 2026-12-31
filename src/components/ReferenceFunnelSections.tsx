@@ -3,10 +3,20 @@ import {
   ArrowRight,
   Building,
   Building2,
+  CalendarClock,
+  Check,
+  CloudCog,
   Hospital,
   Landmark,
+  MonitorSmartphone,
+  PackageCheck,
+  PieChart,
+  QrCode,
+  Repeat,
+  TrendingUp,
 } from 'lucide-react';
 import { MAIN_SOLUTIONS, MEDIA_ASSETS } from '../data/companyData';
+import { smoothScrollToElement } from '../utils/smoothScroll';
 import { ResilientImage } from './ResilientImage';
 
 const TRUST_MARKERS = [
@@ -696,34 +706,60 @@ export function PartnershipSchemesSection({
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
-          {PARTNERSHIP_SCHEMES.map((scheme) => (
-            <button
-              key={scheme.id}
-              id={scheme.id}
-              type="button"
-              onClick={() => onSelectScheme(scheme.title)}
-              className="group flex h-full scroll-mt-28 flex-col justify-between rounded-2xl border border-white/20 bg-[#001C3E]/55 p-6 text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-[#FFAF66]/70 hover:bg-[#002855]/75 sm:p-7"
-            >
-              <div>
-                <p className="font-mono text-xs font-semibold text-[#8DC9FF] tabular-nums">
-                  {scheme.index}
-                </p>
-                <h3 className="mt-2.5 font-display text-lg font-extrabold leading-snug text-white group-hover:text-[#FFAF66] sm:text-xl">
-                  {scheme.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-blue-100/90">
-                  {scheme.description}
-                </p>
-              </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#FFAF66]">
-                <span>Konsultasikan Skema Ini</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </span>
-            </button>
-          ))}
+          {PARTNERSHIP_SCHEMES.map((scheme) => {
+            const isParkingManagement = scheme.id === 'pengelolaan-area-parkir';
+            const isEquipmentScheme = scheme.id === 'jual-sewa-perangkat-parkir';
+            const isSystemRental = scheme.id === 'sewa-sistem';
+            const targetSectionId = isParkingManagement
+              ? 'pengelolaan-parkir'
+              : isEquipmentScheme
+                ? 'jual-sewa-alat'
+                : isSystemRental
+                  ? 'sewa-sistem-detail'
+                  : null;
+            const actionLabel = isParkingManagement
+              ? 'Lihat 3 Model Pengelolaan'
+              : isEquipmentScheme
+                ? 'Lihat 3 Pilihan Alat'
+                : isSystemRental
+                  ? 'Lihat Detail Sewa Sistem'
+                  : 'Konsultasikan Skema Ini';
+
+            return (
+              <button
+                key={scheme.id}
+                id={scheme.id}
+                type="button"
+                onClick={() => {
+                  if (targetSectionId) {
+                    smoothScrollToElement(document.getElementById(targetSectionId));
+                    return;
+                  }
+                  onSelectScheme(scheme.title);
+                }}
+                className="group flex h-full scroll-mt-28 flex-col justify-between rounded-2xl border border-white/20 bg-[#001C3E]/55 p-6 text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-[#FFAF66]/70 hover:bg-[#002855]/75 sm:p-7"
+              >
+                <div>
+                  <p className="font-mono text-xs font-semibold text-[#8DC9FF] tabular-nums">
+                    {scheme.index}
+                  </p>
+                  <h3 className="mt-2.5 font-display text-lg font-extrabold leading-snug text-white group-hover:text-[#FFAF66] sm:text-xl">
+                    {scheme.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-blue-100/90">
+                    {scheme.description}
+                  </p>
+                </div>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#FFAF66]">
+                  <span>{actionLabel}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* 4-Step Horizontal Arrow Flow directly over the glowing skyline backdrop */}
@@ -749,3 +785,437 @@ export function PartnershipSchemesSection({
     </section>
   );
 }
+
+interface ParkingManagementModelsSectionProps {
+  onSelectModel: (modelName: string) => void;
+}
+
+const PARKING_MANAGEMENT_MODELS = [
+  {
+    id: 'gross-revenue',
+    index: '01',
+    icon: TrendingUp,
+    title: 'Gross Revenue',
+    subtitle: 'Bagi Hasil Pendapatan Kotor',
+    description:
+      'Pemilik lahan menerima persentase langsung dari total pendapatan parkir kotor sebelum dikurangi beban biaya operasional.',
+    highlights: [
+      'Bagi hasil dihitung langsung dari total omzet harian',
+      'Seluruh biaya operasional & SDM ditanggung pengelola',
+      'Arus kas transparan lewat dashboard real-time',
+    ],
+  },
+  {
+    id: 'net-profit-share',
+    index: '02',
+    icon: PieChart,
+    title: 'Net Profit Share',
+    subtitle: 'Bagi Hasil Laba Bersih',
+    description:
+      'Pembagian keuntungan bersih yang disepakati bersama setelah pendapatan dikurangi seluruh biaya operasional aktual.',
+    highlights: [
+      'Laporan laba rugi bulanan terbuka & teraudit',
+      'Insentif seimbang untuk efisiensi biaya dan omzet',
+      'Ideal untuk mal, gedung kantor, & rumah sakit',
+    ],
+  },
+  {
+    id: 'sewa-lahan',
+    index: '03',
+    icon: Building2,
+    title: 'Sewa Lahan',
+    subtitle: 'Pendapatan Tetap Berkala',
+    description:
+      'Pembayaran nilai sewa tetap setiap periode kepada pemilik properti tanpa terpengaruh naik-turunnya volume kendaraan.',
+    highlights: [
+      'Penerimaan pasti setiap bulan atau tahun',
+      'Risiko operasional & pemeliharaan dikelola penuh',
+      'Cocok untuk lahan kosong, ruko, & area komersial',
+    ],
+  },
+];
+
+export function ParkingManagementModelsSection({
+  onSelectModel,
+}: ParkingManagementModelsSectionProps) {
+  return (
+    <section
+      id="pengelolaan-parkir"
+      aria-label="Model pengelolaan parkir"
+      className="scroll-mt-20 border-b border-line bg-band py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          data-testid="pengelolaan-parkir-card"
+          className="rounded-3xl border border-line bg-card p-6 shadow-[0_20px_50px_-30px_rgba(0,42,92,0.2)] dark:border-[#134478] sm:p-10 lg:p-12"
+        >
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.08em] text-primary">
+              Skema Pengelolaan Parkir
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.6rem,2.8vw,2.25rem)] font-extrabold tracking-tight text-heading">
+              Pengelolaan Parkir
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+              Tiga pilihan skema pengelolaan area parkir yang dapat disesuaikan dengan target
+              arus kas, efisiensi operasional, dan karakter properti Anda.
+            </p>
+          </div>
+
+          <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3 lg:mt-11 lg:gap-6">
+            {PARKING_MANAGEMENT_MODELS.map((model) => {
+              const Icon = model.icon;
+              return (
+                <article
+                  key={model.id}
+                  id={model.id}
+                  data-testid={`parking-model-${model.id}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-page p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00529C]/45 hover:shadow-[0_16px_36px_-22px_rgba(0,82,156,0.25)] dark:border-[#134478] dark:bg-[#001D3D] dark:hover:border-[#4DA8FF]/55 sm:p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF5FC] text-[#00529C] dark:bg-[#0B3969] dark:text-[#8DC9FF]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-muted tabular-nums">
+                        {model.index}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 font-display text-xl font-extrabold tracking-tight text-heading">
+                      {model.title}
+                    </h3>
+                    <p className="mt-1 text-xs font-semibold text-primary">
+                      {model.subtitle}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      {model.description}
+                    </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+                      {model.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-[13px] leading-snug text-default"
+                        >
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#F58220]"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectModel(model.title)}
+                    className="mt-7 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00529C] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#003E78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00529C] dark:bg-[#0076C8] dark:hover:bg-[#1E8AD6] sm:text-[13px]"
+                  >
+                    <span>Konsultasikan {model.title}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+interface EquipmentRentalModelsSectionProps {
+  onSelectOption: (optionName: string) => void;
+}
+
+const EQUIPMENT_RENTAL_OPTIONS = [
+  {
+    id: 'jual-perangkat-parkir',
+    index: '01',
+    icon: PackageCheck,
+    title: 'Jual Perangkat Parkir',
+    subtitle: 'Kepemilikan Penuh (CAPEX)',
+    description:
+      'Pembelian putus unit barrier gate, kamera ANPR, dan mesin pembayaran cashless lengkap dengan instalasi serta garansi resmi.',
+    highlights: [
+      'Aset perangkat menjadi milik penuh pengelola gedung',
+      'Termasuk instalasi, komisioning, & pelatihan teknisi',
+      'Garansi unit resmi & opsi kontrak pemeliharaan',
+    ],
+    ctaLabel: 'Minta Penawaran Beli',
+  },
+  {
+    id: 'sewa-perangkat-parkir',
+    index: '02',
+    icon: Repeat,
+    title: 'Sewa Perangkat Parkir',
+    subtitle: 'Fleksibel Tanpa CAPEX (OPEX)',
+    description:
+      'Penyewaan perangkat parkir otomatis dengan biaya bulanan tetap yang sudah mencakup servis rutin dan penggantian suku cadang.',
+    highlights: [
+      'Biaya operasional bulanan terukur & ringan di awal',
+      'Perawatan preventif & dukungan teknisi 24/7',
+      'Bebas upgrade unit mengikuti kebutuhan trafik',
+    ],
+    ctaLabel: 'Minta Penawaran Sewa',
+  },
+  {
+    id: 'cicil-perangkat-parkir',
+    index: '03',
+    icon: CalendarClock,
+    title: 'Cicil Perangkat Parkir',
+    subtitle: 'Kepemilikan Bertahap',
+    description:
+      'Solusi kepemilikan perangkat parkir melalui pembayaran angsuran fleksibel sehingga arus kas properti tetap terjaga.',
+    highlights: [
+      'Tenor angsuran fleksibel sesuai rencana arus kas',
+      'Langsung beroperasi penuh sejak hari pertama instalasi',
+      'Perangkat menjadi hak milik penuh saat cicilan lunas',
+    ],
+    ctaLabel: 'Minta Simulasi Cicilan',
+  },
+];
+
+export function EquipmentRentalModelsSection({
+  onSelectOption,
+}: EquipmentRentalModelsSectionProps) {
+  return (
+    <section
+      id="jual-sewa-alat"
+      aria-label="Jual dan sewa alat parkir"
+      className="scroll-mt-20 border-b border-line bg-page py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          data-testid="jual-sewa-alat-card"
+          className="rounded-3xl border border-line bg-band p-6 shadow-[0_20px_50px_-30px_rgba(0,42,92,0.16)] dark:border-[#134478] dark:bg-[#002244] sm:p-10 lg:p-12"
+        >
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.08em] text-primary">
+              Pengadaan &amp; Perangkat
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.6rem,2.8vw,2.25rem)] font-extrabold tracking-tight text-heading">
+              Jual Dan Sewa Alat
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+              Pilihan pengadaan dan pembiayaan perangkat parkir otomatis mulai dari barrier
+              gate, kamera ANPR, hingga terminal cashless sesuai anggaran properti Anda.
+            </p>
+          </div>
+
+          <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3 lg:mt-11 lg:gap-6">
+            {EQUIPMENT_RENTAL_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              return (
+                <article
+                  key={option.id}
+                  id={option.id}
+                  data-testid={`equipment-option-${option.id}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00529C]/45 hover:shadow-[0_16px_36px_-22px_rgba(0,82,156,0.22)] dark:border-[#134478] dark:bg-[#042D58] dark:hover:border-[#4DA8FF]/55 sm:p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF5FC] text-[#00529C] dark:bg-[#0B3969] dark:text-[#8DC9FF]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-muted tabular-nums">
+                        {option.index}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 font-display text-xl font-extrabold tracking-tight text-heading">
+                      {option.title}
+                    </h3>
+                    <p className="mt-1 text-xs font-semibold text-primary">
+                      {option.subtitle}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      {option.description}
+                    </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+                      {option.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-[13px] leading-snug text-default"
+                        >
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#F58220]"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectOption(option.title)}
+                    className="mt-7 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00529C] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#003E78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00529C] dark:bg-[#0076C8] dark:hover:bg-[#1E8AD6] sm:text-[13px]"
+                  >
+                    <span>{option.ctaLabel}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+interface SystemRentalSectionProps {
+  onSelectModule: (moduleName: string) => void;
+}
+
+const SYSTEM_RENTAL_MODULES = [
+  {
+    id: 'sistem-kasir-gerbang',
+    index: '01',
+    icon: MonitorSmartphone,
+    title: 'Sistem Kasir & Gerbang',
+    subtitle: 'Operasional Gerbang Digital',
+    description:
+      'Aplikasi kasir dan kontrol gerbang terintegrasi untuk pencatatan kendaraan masuk-keluar, tarif progresif, serta cetak struk otomatis.',
+    highlights: [
+      'Mode offline otomatis saat koneksi internet terputus',
+      'Aturan tarif dinamis, member tenant, & validasi diskon',
+      'Kompatibel dengan perangkat barrier gate yang sudah ada',
+    ],
+    ctaLabel: 'Minta Demo Kasir',
+  },
+  {
+    id: 'sistem-cashless-qris',
+    index: '02',
+    icon: QrCode,
+    title: 'Cashless & QRIS',
+    subtitle: 'Integrasi Transaksi Nontunai',
+    description:
+      'Modul pembayaran digital lengkap untuk mempercepat arus keluar kendaraan sekaligus menutup celah kebocoran uang tunai.',
+    highlights: [
+      'Integrasi QRIS dinamis, e-wallet, & kartu e-money',
+      'Rekonsiliasi & settlement bank otomatis H+1',
+      'Pencocokan bukti transaksi langsung per nomor polisi',
+    ],
+    ctaLabel: 'Minta Demo Cashless',
+  },
+  {
+    id: 'dashboard-cloud-audit',
+    index: '03',
+    icon: CloudCog,
+    title: 'Dashboard Cloud & Audit',
+    subtitle: 'Pemantauan Real-Time 24/7',
+    description:
+      'Akses laporan pendapatan, okupansi area, dan jejak audit lintas lokasi kapan saja langsung dari browser atau perangkat mobile.',
+    highlights: [
+      'Monitoring omzet & trafik kendaraan secara real-time',
+      'Jejak audit otomatis anti-manipulasi transaksi',
+      'Pembaruan software berkala & uptime cloud 99,8%',
+    ],
+    ctaLabel: 'Minta Demo Dashboard',
+  },
+];
+
+export function SystemRentalSection({ onSelectModule }: SystemRentalSectionProps) {
+  return (
+    <section
+      id="sewa-sistem-detail"
+      aria-label="Sewa sistem parkir cloud"
+      className="scroll-mt-20 border-b border-line bg-band py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          data-testid="sewa-sistem-card"
+          className="rounded-3xl border border-line bg-card p-6 shadow-[0_20px_50px_-30px_rgba(0,42,92,0.2)] dark:border-[#134478] sm:p-10 lg:p-12"
+        >
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.08em] text-primary">
+              Software &amp; Cloud
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.6rem,2.8vw,2.25rem)] font-extrabold tracking-tight text-heading">
+              Sewa Sistem
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+              Berlangganan platform manajemen parkir berbasis cloud tanpa investasi server
+              besar, lengkap dengan pembaruan fitur berkala dan dukungan teknis 24/7.
+            </p>
+          </div>
+
+          <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3 lg:mt-11 lg:gap-6">
+            {SYSTEM_RENTAL_MODULES.map((module) => {
+              const Icon = module.icon;
+              return (
+                <article
+                  key={module.id}
+                  id={module.id}
+                  data-testid={`system-module-${module.id}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-page p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00529C]/45 hover:shadow-[0_16px_36px_-22px_rgba(0,82,156,0.25)] dark:border-[#134478] dark:bg-[#001D3D] dark:hover:border-[#4DA8FF]/55 sm:p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF5FC] text-[#00529C] dark:bg-[#0B3969] dark:text-[#8DC9FF]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-muted tabular-nums">
+                        {module.index}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 font-display text-xl font-extrabold tracking-tight text-heading">
+                      {module.title}
+                    </h3>
+                    <p className="mt-1 text-xs font-semibold text-primary">
+                      {module.subtitle}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      {module.description}
+                    </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+                      {module.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-[13px] leading-snug text-default"
+                        >
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#F58220]"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectModule(module.title)}
+                    className="mt-7 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00529C] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#003E78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00529C] dark:bg-[#0076C8] dark:hover:bg-[#1E8AD6] sm:text-[13px]"
+                  >
+                    <span>{module.ctaLabel}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+

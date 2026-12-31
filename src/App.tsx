@@ -8,8 +8,11 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import {
+  EquipmentRentalModelsSection,
+  ParkingManagementModelsSection,
   PartnershipSchemesSection,
   PropertySegmentsSection,
+  SystemRentalSection,
   TechnologyFeaturesSection,
   TrustLogoStrip,
 } from './components/ReferenceFunnelSections';
@@ -115,6 +118,30 @@ export default function App() {
           onSelectScheme={(schemeName) =>
             handleNavigateContact(
               `Tertarik dengan skema ${schemeName}. Mohon jadwal survei lokasi & proposal.`,
+              'form-penawaran',
+            )
+          }
+        />
+        <ParkingManagementModelsSection
+          onSelectModel={(modelName) =>
+            handleNavigateContact(
+              `Tertarik dengan skema Pengelolaan Parkir (${modelName}). Mohon jadwal survei lokasi & proposal.`,
+              'form-penawaran',
+            )
+          }
+        />
+        <EquipmentRentalModelsSection
+          onSelectOption={(optionName) =>
+            handleNavigateContact(
+              `Tertarik dengan skema Jual Dan Sewa Alat (${optionName}). Mohon jadwal survei lokasi & penawaran.`,
+              'form-penawaran',
+            )
+          }
+        />
+        <SystemRentalSection
+          onSelectModule={(moduleName) =>
+            handleNavigateContact(
+              `Tertarik dengan skema Sewa Sistem (${moduleName}). Mohon jadwal demo & penawaran.`,
               'form-penawaran',
             )
           }

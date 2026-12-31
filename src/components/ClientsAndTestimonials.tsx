@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  ArrowUpRight,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -13,33 +12,106 @@ import {
 } from '../data/companyData';
 import { ResilientImage } from './ResilientImage';
 
-const PORTFOLIO_SHOWCASE = [
+const PORTFOLIO_LOGOS = [
   {
-    id: 'terminal-angkasa',
-    title: 'Terminal Parkir Angkasa',
-    category: 'Bandara & Publik · 1.800 Slot',
-    result: 'Monitoring okupansi dan audit cloud 24/7 aktif di seluruh jalur keluar-masuk.',
-    image: MEDIA_ASSETS.hardwareAnpr,
-    imageAlt: 'Perangkat palang otomatis dan kamera ANPR di Terminal Parkir Angkasa Surabaya',
-    featured: true,
+    id: 'bank-rakyat-indonesia',
+    name: 'Bank Rakyat Indonesia',
+    legalName: 'PT Bank Rakyat Indonesia (Persero) Tbk',
+    sector: 'Perbankan & Keuangan',
+    logo: '/assets/partners/bri.svg',
+    logoAlt: 'Logo Bank Rakyat Indonesia (BRI)',
+    imgClass: 'max-h-14 sm:max-h-16 max-w-[210px]',
   },
   {
-    id: 'sentral-plaza',
-    title: 'Sentral Plaza Jakarta',
-    category: 'Mal & Ritel · 1.250 Slot',
-    result: 'Waktu keluar berkurang 44% dengan QRIS & ANPR',
-    image: MEDIA_ASSETS.cashlessTap,
-    imageAlt: 'Implementasi gerbang parkir cashless QRIS di Sentral Plaza Jakarta',
-    featured: false,
+    id: 'dana-pensiun-bri',
+    name: 'Dana Pensiun Bank Rakyat Indonesia',
+    legalName: 'Dana Pensiun Bank Rakyat Indonesia',
+    sector: 'Pengelolaan Dana Pensiun',
+    logo: '/assets/partners/dapen-bri.svg',
+    logoAlt: 'Logo Dana Pensiun Bank Rakyat Indonesia (Dapen BRI)',
+    imgClass: 'max-h-12 sm:max-h-14 max-w-[250px]',
   },
   {
-    id: 'menara-nusantara',
-    title: 'Menara Nusantara Tower',
-    category: 'Perkantoran · 840 Slot',
-    result: '93% transaksi member beralih ke pembayaran nontunai',
-    image: MEDIA_ASSETS.portfolioTower,
-    imageAlt: 'Area parkir gedung perkantoran modern Menara Nusantara Tower',
-    featured: false,
+    id: 'bringin-karya-sejahtera',
+    name: 'Bringin Karya Sejahtera',
+    legalName: 'PT Bringin Karya Sejahtera',
+    sector: 'Property & Facility Management',
+    logo: '/assets/partners/bks.png',
+    logoAlt: 'Logo PT Bringin Karya Sejahtera (BKS)',
+    imgClass: 'max-h-28 sm:max-h-[124px] max-w-[225px]',
+  },
+];
+
+const PAYMENT_PARTNERS = [
+  {
+    id: 'brizzi',
+    name: 'BRIZZI',
+    logo: '/assets/payments/brizzi.svg',
+    logoAlt: 'Logo BRIZZI',
+    imgClass: 'w-[88%] max-h-10',
+  },
+  {
+    id: 'emoney',
+    name: 'e-Money',
+    logo: '/assets/payments/emoney.svg',
+    logoAlt: 'Logo Mandiri e-Money',
+    imgClass: 'w-[90%] max-h-10',
+  },
+  {
+    id: 'tapcash',
+    name: 'TapCash',
+    logo: '/assets/payments/tapcash.svg',
+    logoAlt: 'Logo BNI TapCash',
+    imgClass: 'w-[90%] max-h-9',
+  },
+  {
+    id: 'flazz',
+    name: 'Flazz',
+    logo: '/assets/payments/flazz.svg',
+    logoAlt: 'Logo BCA Flazz',
+    imgClass: 'max-h-[70px] max-w-[84%]',
+  },
+  {
+    id: 'qris',
+    name: 'QRIS',
+    logo: '/assets/payments/qris.svg',
+    logoAlt: 'Logo QRIS',
+    imgClass: 'w-[82%] max-h-11',
+  },
+  {
+    id: 'gopay',
+    name: 'GoPay',
+    logo: '/assets/payments/gopay.svg',
+    logoAlt: 'Logo GoPay',
+    imgClass: 'w-[86%] max-h-10',
+  },
+  {
+    id: 'shopeepay',
+    name: 'ShopeePay',
+    logo: '/assets/payments/shopeepay.svg',
+    logoAlt: 'Logo ShopeePay',
+    imgClass: 'w-[86%] max-h-14',
+  },
+  {
+    id: 'linkaja',
+    name: 'LinkAja',
+    logo: '/assets/payments/linkaja.svg',
+    logoAlt: 'Logo LinkAja',
+    imgClass: 'max-h-16 max-w-[74%]',
+  },
+  {
+    id: 'ovo',
+    name: 'OVO',
+    logo: '/assets/payments/ovo.svg',
+    logoAlt: 'Logo OVO',
+    imgClass: 'w-[80%] max-h-10',
+  },
+  {
+    id: 'dana',
+    name: 'DANA',
+    logo: '/assets/payments/dana.svg',
+    logoAlt: 'Logo DANA',
+    imgClass: 'w-[86%] max-h-11',
   },
 ];
 
@@ -59,6 +131,41 @@ export function PortfolioAndQuoteSection({
   const [activeQuoteIdx, setActiveQuoteIdx] = useState(0);
   const currentQuote = TESTIMONIALS[activeQuoteIdx] ?? TESTIMONIALS[0];
 
+  const partnerTrackRef = useRef<HTMLDivElement>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(true);
+
+  const syncPartnerScroll = useCallback(() => {
+    const el = partnerTrackRef.current;
+    if (!el) return;
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = partnerTrackRef.current;
+    if (!el) return;
+    el.scrollLeft = 0;
+    syncPartnerScroll();
+    const ro = new ResizeObserver(syncPartnerScroll);
+    ro.observe(el);
+    window.addEventListener('resize', syncPartnerScroll);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', syncPartnerScroll);
+    };
+  }, [syncPartnerScroll]);
+
+  const handleSlidePartners = (direction: 'prev' | 'next') => {
+    const el = partnerTrackRef.current;
+    if (!el) return;
+    const step = Math.max(200, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({
+      left: direction === 'next' ? step : -step,
+      behavior: 'smooth',
+    });
+  };
+
   const handlePrevQuote = () => {
     setActiveQuoteIdx((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
   };
@@ -72,97 +179,136 @@ export function PortfolioAndQuoteSection({
       id="portofolio"
       className="scroll-mt-20 bg-[#001733]"
     >
-      <div className="bg-page py-12 sm:py-14">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5 sm:px-8">
-          <div>
-            <p className="text-xs font-bold text-primary">Portofolio &amp; Bukti Nyata</p>
-            <h2 className="mt-1.5 font-display text-[clamp(1.65rem,3vw,2.35rem)] font-extrabold tracking-tight text-heading">
-              Bukti Hasil di Berbagai Properti
-            </h2>
+      <div className="bg-page py-14 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-primary">
+                Portofolio &amp; Klien
+              </p>
+              <h2 className="mt-1.5 font-display text-[clamp(1.65rem,3vw,2.35rem)] font-extrabold tracking-tight text-heading">
+                Dipercaya Institusi &amp; Perusahaan
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">
+                Mitra strategis yang telah mempercayakan solusi pengelolaan dan teknologi parkir
+                modern bersama PT Sejahtera Aman Sejati.
+              </p>
+            </div>
+            {onRequestCaseStudy ? (
+              <button
+                type="button"
+                onClick={() => onRequestCaseStudy('Studi Kasus & Proposal Serupa')}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-line bg-card px-5 py-2 text-sm font-bold text-heading transition-colors hover:border-primary hover:text-primary"
+              >
+                <span>Minta Proposal Serupa</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <a
+                href="#form-penawaran"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-line bg-card px-5 py-2 text-sm font-bold text-heading transition-colors hover:border-primary hover:text-primary"
+              >
+                <span>Minta Proposal Serupa</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
-          {onRequestCaseStudy ? (
-            <button
-              type="button"
-              onClick={() => onRequestCaseStudy('Studi Kasus & Proposal Serupa')}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-line bg-card px-5 py-2 text-sm font-bold text-heading transition-colors hover:border-primary hover:text-primary"
-            >
-              <span>Minta Proposal Serupa</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <a
-              href="#form-penawaran"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-line bg-card px-5 py-2 text-sm font-bold text-heading transition-colors hover:border-primary hover:text-primary"
-            >
-              <span>Minta Proposal Serupa</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
+
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+            {PORTFOLIO_LOGOS.map((company) => (
+              <article
+                key={company.id}
+                data-testid={`portfolio-logo-${company.id}`}
+                className="group flex flex-col items-center rounded-2xl border border-line bg-card p-6 text-center shadow-[0_14px_34px_-26px_rgba(0,42,92,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00529C]/45 hover:shadow-[0_18px_40px_-24px_rgba(0,82,156,0.22)] dark:border-[#134478] dark:hover:border-[#4DA8FF]/55 sm:p-7"
+              >
+                <div className="flex h-36 w-full items-center justify-center rounded-xl bg-white px-5 py-3 shadow-[inset_0_0_0_1px_rgba(0,82,156,0.08)] sm:h-40">
+                  <img
+                    src={company.logo}
+                    alt={company.logoAlt}
+                    loading="lazy"
+                    className={`h-auto w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] ${company.imgClass}`}
+                  />
+                </div>
+                <h3 className="mt-5 font-display text-base font-extrabold leading-snug text-heading sm:text-[17px]">
+                  {company.legalName}
+                </h3>
+                <p className="mt-1 text-xs font-medium text-muted">{company.sector}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Full-bleed edge-to-edge asymmetric photographic portfolio gallery */}
-      <div className="grid grid-cols-1 gap-px bg-[#001733] lg:grid-cols-12">
-        {PORTFOLIO_SHOWCASE.map((project) => (
-          <article
-            key={project.id}
-            className={`group relative overflow-hidden bg-[#001C3E] ${
-              project.featured
-                ? 'min-h-[380px] lg:col-span-6 lg:row-span-2 lg:min-h-[560px]'
-                : 'min-h-[260px] lg:col-span-6 lg:min-h-[280px]'
-            }`}
-          >
-            <ResilientImage
-              src={project.image}
-              alt={project.imageAlt}
-              width={1200}
-              height={project.featured ? 960 : 620}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              fallbackLabel={project.title}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#00142E]/95 via-[#00224A]/50 via-45% to-transparent"
-            />
-            <div className="relative flex h-full flex-col justify-end p-6 sm:p-8 lg:p-9">
-              <div className="flex items-end justify-between gap-4">
-                <div className="max-w-md">
-                  <p className="text-xs font-semibold text-[#8DC9FF]">
-                    {project.category}
-                  </p>
-                  <h3
-                    className={`mt-1 font-display font-extrabold leading-snug text-white ${
-                      project.featured ? 'text-2xl sm:text-[1.9rem]' : 'text-xl sm:text-2xl'
-                    }`}
-                  >
-                    {project.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-blue-100/90 sm:text-sm">
-                    {project.result}
-                  </p>
-                </div>
-                {onRequestCaseStudy ? (
-                  <button
-                    type="button"
-                    onClick={() => onRequestCaseStudy(project.title)}
-                    aria-label={`Minta proposal serupa ${project.title}`}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/45 bg-[#001733]/50 text-white backdrop-blur-xs transition-colors group-hover:border-[#F58220] group-hover:bg-[#F58220] group-hover:text-[#001C3E]"
-                  >
-                    <ArrowUpRight className="h-4.5 w-4.5" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <a
-                    href="#form-penawaran"
-                    aria-label={`Diskusikan proyek serupa ${project.title}`}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/45 bg-[#001733]/50 text-white backdrop-blur-xs transition-colors group-hover:border-[#F58220] group-hover:bg-[#F58220] group-hover:text-[#001C3E]"
-                  >
-                    <ArrowUpRight className="h-4.5 w-4.5" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
+      {/* Payment Partner square logo carousel starting from BRIZZI */}
+      <div
+        id="payment-partner"
+        aria-label="Payment Partner"
+        className="border-t border-line/70 bg-band py-12 sm:py-14 lg:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-primary">
+                Ekosistem Transaksi
+              </p>
+              <h2 className="mt-1.5 font-display text-[clamp(1.45rem,2.6vw,2rem)] font-extrabold tracking-tight text-heading">
+                Payment Partner
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+                Mendukung kartu uang elektronik, QRIS, dan dompet digital populer untuk pembayaran
+                parkir nontunai yang cepat dan aman.
+              </p>
             </div>
-          </article>
-        ))}
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleSlidePartners('prev')}
+                disabled={!canScrollPrev}
+                aria-label="Geser logo payment partner ke kiri"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-heading shadow-[0_6px_16px_-10px_rgba(0,42,92,0.28)] transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-heading dark:border-[#134478]"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSlidePartners('next')}
+                disabled={!canScrollNext}
+                aria-label="Geser logo payment partner ke kanan"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-heading shadow-[0_6px_16px_-10px_rgba(0,42,92,0.28)] transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-heading dark:border-[#134478]"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={partnerTrackRef}
+            onScroll={syncPartnerScroll}
+            data-testid="payment-partner-track"
+            className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {PAYMENT_PARTNERS.map((partner) => (
+              <div
+                key={partner.id}
+                data-testid={`payment-logo-${partner.id}`}
+                className="group flex aspect-square w-[152px] shrink-0 snap-start flex-col items-center justify-between rounded-2xl border border-line bg-white p-4 text-center shadow-[0_12px_28px_-24px_rgba(0,42,92,0.26)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00529C]/45 hover:shadow-[0_16px_34px_-22px_rgba(0,82,156,0.26)] dark:border-[#134478] dark:hover:border-[#4DA8FF]/55 sm:w-[172px] sm:p-5 lg:w-[189px]"
+              >
+                <div className="flex flex-1 w-full items-center justify-center">
+                  <img
+                    src={partner.logo}
+                    alt={partner.logoAlt}
+                    loading="lazy"
+                    className={`h-auto object-contain transition-transform duration-300 group-hover:scale-[1.04] ${partner.imgClass}`}
+                  />
+                </div>
+                <span className="mt-2 text-[11px] font-bold tracking-[0.02em] text-[#002A5C]/80">
+                  {partner.name}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Full-bleed photo-backed testimonial split + luminous BRI reliability strip */}
